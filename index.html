@@ -41,6 +41,7 @@
 
     *, *::before, *::after {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html {
@@ -829,11 +830,48 @@
     }
 
     @media (max-width: 680px) {
+      .hero {
+        min-height: 100svh;
+        height: 100svh;
+      }
+      section.block {
+        min-height: 100svh;
+        padding: calc(var(--nav-height) + 24px) 0 28px;
+      }
       .grid-2 {
         grid-template-columns: 1fr;
       }
+      .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .contact-card {
+        gap: 14px;
+        padding: 16px;
+      }
+      .eco-card {
+        padding: 18px;
+      }
+      .section-head {
+        margin-bottom: 24px;
+      }
+      .btn {
+        min-height: 42px;
+      }
+      .copy-btn {
+        padding: 4px 8px;
+        font-size: 10px;
+      }
+      footer {
+        position: static;
+        margin-top: 36px;
+        padding: 20px 0 max(28px, env(safe-area-inset-bottom));
+      }
       nav {
         gap: 14px;
+      }
+      .container {
+        padding: 0 18px;
       }
     }
 
@@ -1373,7 +1411,9 @@
 
     @media (max-width: 520px) {
       .cmd-trigger {
-        display: none;
+        display: inline-flex;
+        padding: 4px 7px;
+        font-size: 9px;
       }
       .cmd-hint {
         display: none;
@@ -1659,11 +1699,27 @@
       background-color: rgba(255, 255, 255, 0.95);
     }
 
+    body.gravity-on {
+      touch-action: none !important;
+      overscroll-behavior: none;
+    }
+
     body.gravity-on .is-physics-body {
       touch-action: none !important;
       user-select: none !important;
       transition: none !important;
       will-change: transform, left, top;
+    }
+
+    @media (max-width: 520px) {
+      #gravity-bar {
+        top: 68px;
+        max-width: calc(100vw - 24px);
+        gap: 8px;
+        padding: 6px 8px 6px 10px;
+        font-size: 9px;
+        white-space: nowrap;
+      }
     }
 
     /* Preserve descendant styles when .hero-card / .manifest-item detach into document.body */
@@ -2233,31 +2289,43 @@
         if (reduced) return;
 
         const vh = window.innerHeight || 800;
+        const isTouchOrSmall = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768;
 
         sections.forEach((sec, sIdx) => {
           const rect = sec.getBoundingClientRect();
-          const norm = rect.top / vh;
+          // For tall sections (e.g. #contact on mobile), keep full visibility while scrolling INSIDE the section
+          let norm;
+          if (rect.height > vh + 16) {
+            if (rect.top <= 0 && rect.bottom >= vh) {
+              norm = 0;
+            } else if (rect.top > 0) {
+              norm = rect.top / vh;
+            } else {
+              norm = (rect.bottom - vh) / vh;
+            }
+          } else {
+            norm = rect.top / vh;
+          }
           const dist = Math.abs(norm);
           const dir = norm >= 0 ? 1 : -1;
 
-          // Update pixelate block size once per section
+          // Keep pixelate effect on both desktop & mobile, quantized to even steps for silky performance
           const secRaw = clamp(1 - dist / 0.95, 0, 1);
           const secP = smoothstep(secRaw);
-          const blockSize = secP >= 0.96 ? 0 : Math.max(2, Math.round((1 - secP) * 14));
+          const rawBlock = secP >= 0.96 ? 0 : Math.max(2, Math.round(((1 - secP) * 14) / 2) * 2);
           const f = filters[sIdx];
-          if (f && f.lastSize !== blockSize) {
-            f.lastSize = blockSize;
-            if (blockSize > 0) {
-              const half = Math.max(1, Math.floor(blockSize / 2));
+          if (f && f.lastSize !== rawBlock) {
+            f.lastSize = rawBlock;
+            if (rawBlock > 0) {
+              const half = Math.max(1, Math.floor(rawBlock / 2));
               f.flood.setAttribute('x', String(half));
               f.flood.setAttribute('y', String(half));
-              f.comp.setAttribute('width', String(blockSize));
-              f.comp.setAttribute('height', String(blockSize));
+              f.comp.setAttribute('width', String(rawBlock));
+              f.comp.setAttribute('height', String(rawBlock));
               f.morph.setAttribute('radius', String(half));
             }
           }
-
-          const filterValue = blockSize > 0 && f ? `url(#${f.id})` : 'none';
+          const filterValue = rawBlock > 0 && f ? `url(#${f.id})` : 'none';
 
           sectionItems[sIdx].forEach((el, i) => {
             if (el.classList.contains('is-physics-body')) return;
@@ -3261,28 +3329,148 @@
         scheduleRelease();
       }, { passive: false });
 
+      let touchLastY = null;
+      let touchInsideTall = false;
+      let touchScrollRaf = null;
+      let pendingTouchY = null;
+
+      function flushTouchScroll() {
+        touchScrollRaf = null;
+        if (pendingTouchY === null) return;
+        const y = pendingTouchY;
+        pendingTouchY = null;
+        window.scrollTo(0, y);
+        if (window.__updateScrollReveals) window.__updateScrollReveals();
+      }
+
+      function scheduleTouchScroll(y) {
+        pendingTouchY = y;
+        if (touchScrollRaf === null) {
+          touchScrollRaf = requestAnimationFrame(flushTouchScroll);
+        }
+      }
+
+      function getSectionBounds(idx) {
+        const sec = sections[idx];
+        const vh = window.innerHeight || 800;
+        const top = Math.max(0, Math.round(sec.getBoundingClientRect().top + window.scrollY));
+        const height = sec.offsetHeight;
+        const maxY = Math.max(top, Math.round(top + height - vh));
+        return { top, maxY, isTall: height > vh + 16 };
+      }
+
       window.addEventListener('touchstart', (e) => {
+        if (window.__paletteOpen || window.__gravityOn) return;
         if (e.touches.length !== 1) return;
         touchStartY = e.touches[0].clientY;
+        touchLastY = touchStartY;
+        touchInsideTall = false;
+        rawPull = 0;
         clearTimeout(releaseTimer);
       }, { passive: true });
 
       window.addEventListener('touchmove', (e) => {
+        if (window.__paletteOpen || window.__gravityOn) return;
         if (touchStartY === null || e.touches.length !== 1) return;
         if (isAnimating) return;
-        e.preventDefault();
 
-        rawPull = Math.max(-600, Math.min(600, touchStartY - e.touches[0].clientY));
+        const curY = e.touches[0].clientY;
+        const stepDelta = touchLastY - curY; // > 0 swiping up (scroll down), < 0 swiping down (scroll up)
+        touchLastY = curY;
+
+        // Inside white easter egg: swipe down strongly to climb back up
+        if (eggOpen) {
+          if (touchStartY - curY < -65) {
+            closeEasterEgg();
+            touchStartY = null;
+          }
+          return;
+        }
+
+        const bounds = getSectionBounds(currentIndex);
+        if (bounds.isTall) {
+          const sy = pendingTouchY !== null ? pendingTouchY : window.scrollY;
+          const canScrollDown = stepDelta > 0 && sy < bounds.maxY - 2;
+          const canScrollUp = stepDelta < 0 && sy > bounds.top + 2;
+          if (canScrollDown || canScrollUp) {
+            touchInsideTall = true;
+            rawPull = 0;
+            targetOffset = 0;
+            displayOffset = 0;
+            stopSpringLoop();
+            e.preventDefault();
+            scheduleTouchScroll(Math.min(bounds.maxY, Math.max(bounds.top, sy + stepDelta)));
+            return;
+          }
+        }
+
+        e.preventDefault();
+        if (touchInsideTall) {
+          touchInsideTall = false;
+          touchStartY = curY;
+        }
+
+        // At the very bottom edge of the last section: pulling down charges the floor-break easter egg!
+        if (currentIndex === sections.length - 1 && stepDelta > 0) {
+          if (breakDecayRaf !== null) {
+            cancelAnimationFrame(breakDecayRaf);
+            breakDecayRaf = null;
+          }
+          // Slightly amplified for touch so sustained swipes break cleanly without jittering
+          breakPower = Math.min(BREAK_THRESHOLD + 120, breakPower + stepDelta * 3.6);
+          renderBreakTension();
+          if (breakPower >= BREAK_THRESHOLD) {
+            touchStartY = null;
+            triggerPageBreak(false);
+          } else {
+            clearTimeout(releaseTimer);
+            releaseTimer = setTimeout(startBreakDecay, 900);
+          }
+          return;
+        } else if (breakPower > 0 && stepDelta < 0) {
+          breakPower = Math.max(0, breakPower + stepDelta * 2.5);
+          renderBreakTension();
+        }
+
+        // Normal elastic section pull (smoothly rAF-scheduled to stop mobile jitter)
+        rawPull = Math.max(-600, Math.min(600, touchStartY - curY));
         targetOffset = getElasticOffset(rawPull);
-        startSpringLoop();
+        const tops = getSectionTops();
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const baseY = bounds.isTall ? (rawPull > 0 ? bounds.maxY : bounds.top) : Math.min(Math.max(0, tops[currentIndex]), maxScroll);
+        displayOffset = targetOffset;
+        stopSpringLoop();
+        scheduleTouchScroll(Math.min(Math.max(0, baseY + displayOffset), maxScroll));
       }, { passive: false });
 
       window.addEventListener('touchend', () => {
+        if (touchScrollRaf !== null) {
+          cancelAnimationFrame(touchScrollRaf);
+          touchScrollRaf = null;
+          if (pendingTouchY !== null) {
+            window.scrollTo(0, pendingTouchY);
+            pendingTouchY = null;
+            if (window.__updateScrollReveals) window.__updateScrollReveals();
+          }
+        }
         if (touchStartY === null) return;
         touchStartY = null;
+        touchLastY = null;
         if (isAnimating) return;
 
-        if (Math.abs(rawPull) >= COMMIT_PULL * 0.65) {
+        if (touchInsideTall) {
+          touchInsideTall = false;
+          rawPull = 0;
+          return;
+        }
+
+        // If at bottom charging crack tension, let decay timer handle it cleanly instead of spring-jittering
+        if (currentIndex === sections.length - 1 && breakPower > 0) {
+          rawPull = 0;
+          return;
+        }
+
+        if (Math.abs(rawPull) >= COMMIT_PULL * 0.42) {
           const dir = rawPull > 0 ? 1 : -1;
           const nextIndex = currentIndex + dir;
           if (nextIndex >= 0 && nextIndex < sections.length) {
@@ -3291,13 +3479,25 @@
             springBack();
           }
         } else {
-          springBack();
+          const bounds = getSectionBounds(currentIndex);
+          if (bounds.isTall && Math.abs(window.scrollY - bounds.maxY) > 2 && Math.abs(window.scrollY - bounds.top) > 2) {
+            rawPull = 0;
+          } else {
+            springBack();
+          }
         }
       }, { passive: true });
 
       window.addEventListener('touchcancel', () => {
+        if (touchScrollRaf !== null) {
+          cancelAnimationFrame(touchScrollRaf);
+          touchScrollRaf = null;
+          pendingTouchY = null;
+        }
         touchStartY = null;
-        if (!isAnimating) springBack();
+        touchLastY = null;
+        touchInsideTall = false;
+        if (!isAnimating && breakPower === 0) springBack();
       }, { passive: true });
 
       window.addEventListener('keydown', (e) => {
@@ -3863,7 +4063,8 @@
       }
 
       function grabBodyFromEvent(e) {
-        if (!active || e.button !== 0 || dragged) return;
+        if (!active || dragged) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
         const target = e.target && e.target.closest ? e.target.closest('.is-physics-body') : null;
         if (!target) return;
         const body = bodies.find((b) => b.el === target);
@@ -3871,6 +4072,7 @@
         e.preventDefault();
         e.stopPropagation();
         dragged = body;
+        activePointerId = e.pointerId;
         curPX = e.clientX;
         curPY = e.clientY;
         lastPX = e.clientX;
@@ -3891,16 +4093,21 @@
         document.body.classList.add('cursor-down');
       }
 
+      let activePointerId = null;
       window.addEventListener('pointerdown', grabBodyFromEvent, true);
 
       function onPointerMove(e) {
         if (!dragged) return;
+        if (activePointerId !== null && e.pointerId !== activePointerId) return;
+        if (e.cancelable) e.preventDefault();
         curPX = e.clientX;
         curPY = e.clientY;
       }
 
-      function onPointerUp() {
+      function onPointerUp(e) {
         if (!dragged) return;
+        if (e && activePointerId !== null && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+        activePointerId = null;
         dragged.thrownAt = performance.now();
         dragged.vx = Math.max(-46, Math.min(46, pVelX * 1.65));
         dragged.vy = Math.max(-46, Math.min(46, pVelY * 1.65));
@@ -4266,9 +4473,10 @@
           el.style.zIndex = '240';
           el.style.transform = 'rotate(0deg)';
 
-          // Spread evenly across the viewport width so cards fan out instead of piling in the center
+          // Spread evenly across the viewport width (scaled gently for narrow mobile screens)
           const norm = count > 1 ? (idx / (count - 1)) * 2 - 1 : 0; // -1 (left) -> +1 (right)
-          const spreadVx = norm * 22 + (Math.random() - 0.5) * 6;
+          const spreadScale = Math.min(22, Math.max(8, window.innerWidth * 0.02));
+          const spreadVx = norm * spreadScale + (Math.random() - 0.5) * 4;
           const liftVy = -(2 + Math.random() * 5);
 
           return {
@@ -4290,7 +4498,7 @@
           };
         });
 
-        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointermove', onPointerMove, { passive: false });
         window.addEventListener('pointerup', onPointerUp);
         window.addEventListener('pointercancel', onPointerUp);
         document.addEventListener('click', onClickCapture, true);
