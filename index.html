@@ -72,7 +72,14 @@
       overflow-x: clip;
       scrollbar-width: none;
       -ms-overflow-style: none;
+      user-select: none;
+      -webkit-user-select: none;
       animation: grid-drift 10s linear infinite;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     @keyframes grid-drift {
@@ -972,7 +979,46 @@
     .egg-actions {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 10px;
+    }
+
+    /* === Mini-game inside Easter Egg === */
+    .egg-game-wrap {
+      margin: 0 0 20px;
+      border: 1px solid rgba(7, 7, 9, 0.14);
+      border-radius: var(--radius-control);
+      background-color: #f8f8f8;
+      overflow: hidden;
+      position: relative;
+      user-select: none;
+    }
+
+    .egg-game-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-bottom: 1px solid rgba(7, 7, 9, 0.08);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #71717a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .egg-game-hud strong {
+      color: #070709;
+      font-weight: 600;
+    }
+
+    #egg-game-canvas {
+      display: block;
+      width: 100%;
+      height: 112px;
+      background-color: #fafafa;
+      touch-action: manipulation;
     }
 
     .egg-btn {
@@ -1560,6 +1606,109 @@
     body.light-mode .cmd-item:hover {
       background-color: rgba(9, 9, 11, 0.06);
     }
+
+    /* === Gravity Easter Egg (secret "gravity" command in Ctrl+K) === */
+    #gravity-bar {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 320;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 10px 7px 14px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background-color: rgba(14, 14, 17, 0.94);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-control);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #gravity-bar.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    #gravity-restore-btn {
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-inverted);
+      background-color: var(--text-primary);
+      border: 1px solid var(--text-primary);
+      border-radius: var(--radius-control);
+    }
+
+    #gravity-restore-btn:hover {
+      opacity: 0.86;
+    }
+
+    body.light-mode #gravity-bar {
+      background-color: rgba(255, 255, 255, 0.95);
+    }
+
+    body.gravity-on .is-physics-body {
+      touch-action: none !important;
+      user-select: none !important;
+      transition: none !important;
+      will-change: transform, left, top;
+    }
+
+    /* Preserve descendant styles when .hero-card / .manifest-item detach into document.body */
+    body.gravity-on .hero-card.is-physics-body h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(44px, 7vw, 68px);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      margin: 0 0 16px;
+      color: var(--text-primary);
+    }
+
+    body.gravity-on .hero-card.is-physics-body h1 em {
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
+    body.gravity-on .hero-card.is-physics-body p {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0 0 28px;
+      line-height: 1.7;
+    }
+
+    body.gravity-on .manifest-item.is-physics-body strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    body.gravity-on .eco-card.is-physics-body .eco-name {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0 0 6px;
+    }
+
+    body.gravity-on .eco-card.is-physics-body .eco-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0 0 20px;
+      line-height: 1.55;
+    }
   </style>
 </head>
 <body>
@@ -1851,12 +2000,23 @@
         <span>·</span>
         <strong>floor_breaker</strong>
       </div>
+      <div class="egg-game-wrap">
+        <div class="egg-game-hud">
+          <span>BLOCK JUMP</span>
+          <span>SCORE <strong id="egg-score">000</strong> · BEST <strong id="egg-best">000</strong></span>
+        </div>
+        <canvas id="egg-game-canvas" width="440" height="112" aria-label="Block Jump mini-game"></canvas>
+      </div>
       <div class="egg-actions">
         <button type="button" class="egg-btn" id="egg-back-btn">↑ Climb back up</button>
       </div>
     </div>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
+  <div id="gravity-bar" aria-hidden="true">
+    <span>GRAVITY: ON · DRAG &amp; THROW</span>
+    <button type="button" id="gravity-restore-btn">Restore</button>
+  </div>
 
   <!-- Right Page Indicator Rail -->
   <nav class="page-rail" id="page-rail" aria-label="Section navigation">
@@ -2100,6 +2260,7 @@
           const filterValue = blockSize > 0 && f ? `url(#${f.id})` : 'none';
 
           sectionItems[sIdx].forEach((el, i) => {
+            if (el.classList.contains('is-physics-body')) return;
             const stagger = Math.min(0.18, i * 0.05);
             const raw = clamp(1 - (dist - stagger * 0.4) / (0.95 - stagger * 0.4), 0, 1);
             const p = smoothstep(raw);
@@ -2145,6 +2306,14 @@
         cursorDot.style.top = `${mouseY}px`;
       });
 
+      // Keep cursor tracking smoothly even during pointer-captured drag gestures
+      window.addEventListener('pointermove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        cursorDot.style.left = `${mouseX}px`;
+        cursorDot.style.top = `${mouseY}px`;
+      }, { passive: true });
+
       window.addEventListener('mouseleave', () => document.body.classList.remove('cursor-visible'));
       window.addEventListener('mouseenter', () => {
         if (cursorInitialized) document.body.classList.add('cursor-visible');
@@ -2170,7 +2339,7 @@
 
       function setActiveCard(el) {
         if (activeCard && activeCard !== el) {
-          activeCard.style.transform = '';
+          if (!window.__gravityOn) activeCard.style.transform = '';
           activeCard.style.borderColor = '';
         }
         activeCard = el;
@@ -2193,7 +2362,7 @@
         });
         el.addEventListener('mouseleave', (e) => {
           if (isCard) {
-            el.style.transform = '';
+            if (!window.__gravityOn) el.style.transform = '';
             el.style.borderColor = '';
             if (activeCard === el) {
               // If moving from a nested button (.copy-btn) back onto its parent card, re-snap to parent card
@@ -2228,34 +2397,57 @@
           let targetCardY = 0;
 
           if (activeCard) {
-            const rect = activeCard.getBoundingClientRect();
             const natW = activeCard.offsetWidth;
             const natH = activeCard.offsetHeight;
-            // Subtract previously applied translation so there is zero feedback drift
-            const baseCX = rect.left + rect.width / 2 - cardX;
-            const baseCY = rect.top + rect.height / 2 - cardY;
-            const nx = natW ? Math.max(-1, Math.min(1, (mouseX - baseCX) / (natW / 2))) : 0;
-            const ny = natH ? Math.max(-1, Math.min(1, (mouseY - baseCY) / (natH / 2))) : 0;
+            if (window.__gravityOn && activeCard.classList.contains('is-physics-body')) {
+              // Wrap the physics card cleanly WITHOUT overwriting its physics transform!
+              const gInfo = window.__getGravityBodyRect ? window.__getGravityBodyRect(activeCard) : null;
+              if (gInfo) {
+                targetX = gInfo.cx;
+                targetY = gInfo.cy;
+                targetW = gInfo.w;
+                targetH = gInfo.h;
+                targetRot = gInfo.rot;
+              } else {
+                const rect = activeCard.getBoundingClientRect();
+                targetX = rect.left + rect.width / 2;
+                targetY = rect.top + rect.height / 2;
+                targetW = natW;
+                targetH = natH;
+              }
+            } else {
+              const rect = activeCard.getBoundingClientRect();
+              // Subtract previously applied translation so there is zero feedback drift
+              const baseCX = rect.left + rect.width / 2 - cardX;
+              const baseCY = rect.top + rect.height / 2 - cardY;
+              const nx = natW ? Math.max(-1, Math.min(1, (mouseX - baseCX) / (natW / 2))) : 0;
+              const ny = natH ? Math.max(-1, Math.min(1, (mouseY - baseCY) / (natH / 2))) : 0;
 
-            targetCardX = nx * 2.5 + mvx * 0.08;
-            targetCardY = ny * 2.5 + mvy * 0.08;
-            targetRot = Math.max(-1.1, Math.min(1.1, mvx * 0.05 + nx * ny * 0.45));
+              targetCardX = nx * 2.5 + mvx * 0.08;
+              targetCardY = ny * 2.5 + mvy * 0.08;
+              targetRot = Math.max(-1.1, Math.min(1.1, mvx * 0.05 + nx * ny * 0.45));
 
-            cardX += (targetCardX - cardX) * 0.2;
-            cardY += (targetCardY - cardY) * 0.2;
+              cardX += (targetCardX - cardX) * 0.2;
+              cardY += (targetCardY - cardY) * 0.2;
 
-            targetX = baseCX + cardX;
-            targetY = baseCY + cardY;
-            targetW = natW;
-            targetH = natH;
+              targetX = baseCX + cardX;
+              targetY = baseCY + cardY;
+              targetW = natW;
+              targetH = natH;
+            }
           }
 
           // Subtle damped spring rotation for gentle wiggle
-          rotVel += (targetRot - ringRot) * 0.22;
-          rotVel *= 0.62;
-          ringRot += rotVel;
+          if (window.__gravityOn && activeCard) {
+            ringRot += (targetRot - ringRot) * 0.28;
+            rotVel = 0;
+          } else {
+            rotVel += (targetRot - ringRot) * 0.22;
+            rotVel *= 0.62;
+            ringRot += rotVel;
+          }
 
-          if (activeCard) {
+          if (activeCard && !window.__gravityOn) {
             activeCard.style.transform = `translate3d(${cardX.toFixed(2)}px, ${cardY.toFixed(2)}px, 0) rotate(${ringRot.toFixed(2)}deg)`;
           }
 
@@ -2297,9 +2489,59 @@
     const ctx = canvas.getContext('2d');
     let nodes = [];
     let rings = [];
+    let shockwaves = [];
     const mouse = { x: -9999, y: -9999 };
+    const hold = { active: false, x: 0, y: 0, start: 0 };
+    const HOLD_DURATION = 1100;
     let scanY = 0;
     let parallaxY = 0;
+
+    window.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      if (window.__paletteOpen || (window.__isEggOpen && window.__isEggOpen())) return;
+      if (e.target && e.target.closest && e.target.closest('a, button, input, textarea, .eco-card, .contact-card, .stack-item, .hero-card, .manifest')) return;
+      hold.active = true;
+      hold.x = e.clientX;
+      hold.y = e.clientY;
+      hold.start = performance.now();
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (hold.active) {
+        hold.x = e.clientX;
+        hold.y = e.clientY;
+      }
+    });
+
+    function cancelHold() {
+      hold.active = false;
+    }
+    window.addEventListener('pointerup', cancelHold);
+    window.addEventListener('pointercancel', cancelHold);
+
+    function fireShockwave(ox, oy) {
+      const maxR = Math.max(canvas.width, canvas.height) * 0.55;
+      shockwaves.push({ x: ox, y: oy, r: 8, maxR, alpha: 0.85 });
+      shockwaves.push({ x: ox, y: oy, r: 2, maxR: maxR * 0.65, alpha: 0.45 });
+
+      const h = canvas.height || 1;
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        let py = (a.y - parallaxY * a.depth) % h;
+        if (py < 0) py += h;
+        const dx = a.x - ox;
+        const dy = py - oy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0 && dist < 520) {
+          const force = (1 - dist / 520) * 14 + 3;
+          a.bvx = (a.bvx || 0) + (dx / dist) * force;
+          a.bvy = (a.bvy || 0) + (dy / dist) * force;
+        }
+      }
+      if (window.__shockwaveGravity) {
+        window.__shockwaveGravity(ox, oy, 560);
+      }
+    }
 
     window.addEventListener('mousemove', (e) => {
       mouse.x = e.clientX;
@@ -2364,6 +2606,46 @@
       });
       ctx.setLineDash([]);
 
+      // Hold-to-charge reticle ring
+      if (hold.active) {
+        const progress = Math.min(1, (performance.now() - hold.start) / HOLD_DURATION);
+        const r = 16 + progress * 34;
+        ctx.strokeStyle = `rgba(${rgb}, ${(0.2 + progress * 0.55).toFixed(3)})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(hold.x, hold.y, r, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(${rgb}, ${(0.12 + progress * 0.2).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath();
+        ctx.arc(hold.x, hold.y, r + 8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (progress >= 1) {
+          fireShockwave(hold.x, hold.y);
+          hold.active = false;
+        }
+      }
+
+      // Expanding shockwave rings
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += 16;
+        sw.alpha *= 0.94;
+        if (sw.r > sw.maxR || sw.alpha < 0.02) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = `rgba(${rgb}, ${sw.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
       // Ambient scroll parallax
       const targetParallax = window.scrollY * 0.14;
       parallaxY += (targetParallax - parallaxY) * 0.08;
@@ -2372,6 +2654,14 @@
       const positions = new Array(nodes.length);
       for (let i = 0; i < nodes.length; i++) {
         const a = nodes[i];
+        if (a.bvx || a.bvy) {
+          a.x += a.bvx;
+          a.y += a.bvy;
+          a.bvx *= 0.93;
+          a.bvy *= 0.93;
+          if (Math.abs(a.bvx) < 0.02) a.bvx = 0;
+          if (Math.abs(a.bvy) < 0.02) a.bvy = 0;
+        }
         a.x += a.vx;
         a.y += a.vy;
         a.phase += a.speed;
@@ -2757,7 +3047,7 @@
             breakDecayRaf = null;
             return;
           }
-          breakPower = Math.max(0, breakPower - 28);
+          breakPower = Math.max(0, breakPower - 5);
           renderBreakTension();
           if (breakPower > 0) {
             breakDecayRaf = requestAnimationFrame(tick);
@@ -2841,7 +3131,7 @@
         shardRaf = requestAnimationFrame(animateShards);
       }
 
-      function triggerPageBreak() {
+      function triggerPageBreak(fromGravity) {
         if (eggOpen) return;
         eggOpen = true;
         breakPower = 0;
@@ -2852,6 +3142,26 @@
           breakDecayRaf = null;
         }
         renderBreakTension();
+        if (fromGravity && window.__disableGravitySilent) {
+          window.__disableGravitySilent();
+        }
+        // Swap easter egg text/achievement when smashed via gravity physics
+        const eyebrowEl = eggEl ? eggEl.querySelector('.egg-eyebrow') : null;
+        const titleEl = eggEl ? eggEl.querySelector('.egg-title') : null;
+        const copyEl = eggEl ? eggEl.querySelector('.egg-copy') : null;
+        const chipEl = eggEl ? eggEl.querySelector('.egg-chip strong') : null;
+        if (fromGravity) {
+          if (eyebrowEl) eyebrowEl.textContent = 'OUT OF BOUNDS · KINETIC BREACH';
+          if (titleEl) titleEl.innerHTML = 'You smashed the <em>page.</em>';
+          if (copyEl) copyEl.innerHTML = 'Dropping heavy UI straight through the floor?<br />Nice throw — welcome to the white void.';
+          if (chipEl) chipEl.textContent = 'heavy_impact';
+          if (window.__showToast) window.__showToast('BREACH // HEAVY IMPACT');
+        } else {
+          if (eyebrowEl) eyebrowEl.textContent = 'OUT OF BOUNDS · 0xB0770M';
+          if (titleEl) titleEl.innerHTML = 'You broke the <em>page.</em>';
+          if (copyEl) copyEl.innerHTML = 'I told you I make, bake and break software.<br />Congrats — you scrolled right through the floor.';
+          if (chipEl) chipEl.textContent = 'floor_breaker';
+        }
         spawnShards();
         document.body.classList.add('egg-open');
         if (eggEl) {
@@ -2859,8 +3169,26 @@
           eggEl.setAttribute('aria-hidden', 'false');
         }
         startDust();
+        if (window.__startEggGame) window.__startEggGame();
         lockUntil = performance.now() + 450;
       }
+
+      window.__addBreakImpact = function (amount, capRatio) {
+        if (eggOpen || !amount || amount <= 0) return;
+        if (breakDecayRaf !== null) {
+          cancelAnimationFrame(breakDecayRaf);
+          breakDecayRaf = null;
+        }
+        const cap = capRatio ? BREAK_THRESHOLD * capRatio : BREAK_THRESHOLD + 120;
+        breakPower = Math.min(cap, breakPower + amount);
+        renderBreakTension();
+        if (!capRatio && breakPower >= BREAK_THRESHOLD) {
+          triggerPageBreak(true);
+        } else {
+          clearTimeout(releaseTimer);
+          releaseTimer = setTimeout(startBreakDecay, 950);
+        }
+      };
 
       function closeEasterEgg() {
         if (!eggOpen) return;
@@ -2871,6 +3199,7 @@
         displayOffset = 0;
         document.body.classList.remove('egg-open');
         stopDust();
+        if (window.__stopEggGame) window.__stopEggGame();
         if (eggEl) {
           eggEl.classList.remove('is-open');
           eggEl.setAttribute('aria-hidden', 'true');
@@ -2888,9 +3217,10 @@
       window.__goToSection = goToSection;
       window.__triggerPageBreak = triggerPageBreak;
       window.__closeEasterEgg = closeEasterEgg;
+      window.__isEggOpen = () => eggOpen;
 
       window.addEventListener('wheel', (e) => {
-        if (window.__paletteOpen) return;
+        if (window.__paletteOpen || window.__gravityOn) return;
         if (e.ctrlKey) return; // allow pinch-zoom
         e.preventDefault();
 
@@ -2971,7 +3301,8 @@
       }, { passive: true });
 
       window.addEventListener('keydown', (e) => {
-        if (window.__paletteOpen) return;
+        if (window.__paletteOpen || window.__gravityOn) return;
+        if (eggOpen) return;
         const tag = (e.target && e.target.tagName) || '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -3052,6 +3383,13 @@
         run: () => { if (window.__triggerPageBreak) window.__triggerPageBreak(); }
       };
 
+      const secretGravityCommand = {
+        group: '???',
+        label: 'gravity',
+        hint: 'Drop & drag everything',
+        run: () => { if (window.__toggleGravity) window.__toggleGravity(); }
+      };
+
       let filtered = commands.slice();
       let activeIdx = 0;
 
@@ -3059,6 +3397,8 @@
         const q = input.value.trim().toLowerCase();
         if (q === 'break') {
           filtered = [secretBreakCommand];
+        } else if (q === 'gravity') {
+          filtered = [secretGravityCommand];
         } else {
           filtered = q
             ? commands.filter((c) => `${c.group} ${c.label} ${c.hint} ${c.keywords}`.toLowerCase().includes(q))
@@ -3262,6 +3602,838 @@
           triggerFlashbang();
         } else {
           tapTimer = setTimeout(() => { taps = 0; }, 1400);
+        }
+      });
+    })();
+
+    // 10. Easter Egg Mini-game: Block Jump (Dino Run style)
+    (function initEggGame() {
+      const gCanvas = document.getElementById('egg-game-canvas');
+      const scoreEl = document.getElementById('egg-score');
+      const bestEl = document.getElementById('egg-best');
+      if (!gCanvas) return;
+      const gCtx = gCanvas.getContext('2d');
+
+      const W = gCanvas.width;
+      const H = gCanvas.height;
+      const GROUND_Y = H - 20;
+      const PLAYER_X = 52;
+      const PLAYER_SIZE = 16;
+
+      let state = 'idle'; // 'idle' | 'playing' | 'over'
+      let raf = null;
+      let py = GROUND_Y - PLAYER_SIZE;
+      let vy = 0;
+      let speed = 3.8;
+      let score = 0;
+      let best = Number(localStorage.getItem('swe3tie_egg_best') || 0);
+      let obstacles = [];
+      let particles = [];
+      let spawnTimer = 0;
+      let lastTime = 0;
+      let dashOffset = 0;
+
+      if (bestEl) bestEl.textContent = String(best).padStart(3, '0');
+
+      function resetGame() {
+        py = GROUND_Y - PLAYER_SIZE;
+        vy = 0;
+        speed = 3.8;
+        score = 0;
+        obstacles = [];
+        particles = [];
+        spawnTimer = 60;
+        if (scoreEl) scoreEl.textContent = '000';
+      }
+
+      function spawnBurst(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x,
+            y,
+            vx: (Math.random() - 0.5) * 5,
+            vy: -(1.5 + Math.random() * 3.8),
+            s: 2 + Math.random() * 3,
+            life: 1
+          });
+        }
+      }
+
+      function jumpOrStart() {
+        if (!window.__isEggOpen || !window.__isEggOpen()) return;
+        if (state === 'idle' || state === 'over') {
+          resetGame();
+          state = 'playing';
+          vy = -9.6;
+          return;
+        }
+        if (py >= GROUND_Y - PLAYER_SIZE - 1) {
+          vy = -9.6;
+        }
+      }
+
+      function drawFrame() {
+        gCtx.clearRect(0, 0, W, H);
+
+        // Dashed ground track
+        gCtx.strokeStyle = 'rgba(7, 7, 9, 0.28)';
+        gCtx.lineWidth = 1;
+        gCtx.beginPath();
+        gCtx.moveTo(0, GROUND_Y + 0.5);
+        gCtx.lineTo(W, GROUND_Y + 0.5);
+        gCtx.stroke();
+
+        gCtx.fillStyle = 'rgba(7, 7, 9, 0.18)';
+        for (let x = -dashOffset; x < W; x += 28) {
+          gCtx.fillRect(x, GROUND_Y + 6, 8, 1.5);
+        }
+
+        // Obstacles
+        gCtx.fillStyle = '#070709';
+        obstacles.forEach((o) => {
+          gCtx.fillRect(o.x, GROUND_Y - o.h, o.w, o.h);
+          if (o.double) {
+            gCtx.fillRect(o.x + o.w + 3, GROUND_Y - Math.max(12, o.h - 6), 8, Math.max(12, o.h - 6));
+          }
+        });
+
+        // Player cube (squash/stretch subtly with velocity)
+        const stretch = Math.min(0.18, Math.abs(vy) * 0.015);
+        const pw = PLAYER_SIZE * (1 - stretch * 0.6);
+        const ph = PLAYER_SIZE * (1 + stretch);
+        const px = PLAYER_X + (PLAYER_SIZE - pw) / 2;
+        const pTop = py + (PLAYER_SIZE - ph);
+        gCtx.fillStyle = state === 'over' ? '#52525b' : '#070709';
+        gCtx.fillRect(px, pTop, pw, ph);
+        // Tiny eye pixel
+        gCtx.fillStyle = '#fafafa';
+        gCtx.fillRect(px + pw - 5, pTop + 4, 2.5, 2.5);
+
+        // Shatter particles
+        particles.forEach((pt) => {
+          gCtx.globalAlpha = Math.max(0, pt.life);
+          gCtx.fillStyle = '#070709';
+          gCtx.fillRect(pt.x, pt.y, pt.s, pt.s);
+        });
+        gCtx.globalAlpha = 1;
+
+        // Center prompt when idle / game over
+        if (state !== 'playing') {
+          gCtx.fillStyle = 'rgba(7, 7, 9, 0.58)';
+          gCtx.font = "500 10px 'JetBrains Mono', ui-monospace, monospace";
+          gCtx.textAlign = 'center';
+          const msg = state === 'idle' ? 'PRESS SPACE OR TAP TO JUMP' : 'GAME OVER · PRESS SPACE / TAP';
+          gCtx.fillText(msg, W / 2, 34);
+          gCtx.textAlign = 'left';
+        }
+      }
+
+      function step(now) {
+        if (!window.__isEggOpen || !window.__isEggOpen()) {
+          raf = null;
+          return;
+        }
+        const dt = lastTime ? Math.min(2, (now - lastTime) / 16.667) : 1;
+        lastTime = now;
+
+        if (state === 'playing') {
+          dashOffset = (dashOffset + speed * dt) % 28;
+          vy += 0.56 * dt;
+          py += vy * dt;
+          if (py > GROUND_Y - PLAYER_SIZE) {
+            py = GROUND_Y - PLAYER_SIZE;
+            vy = 0;
+          }
+
+          speed = Math.min(8.2, 3.8 + score * 0.012);
+          score += dt * 0.22;
+          const displayScore = Math.floor(score);
+          if (scoreEl) scoreEl.textContent = String(displayScore).padStart(3, '0');
+          if (displayScore > best) {
+            best = displayScore;
+            if (bestEl) bestEl.textContent = String(best).padStart(3, '0');
+          }
+
+          spawnTimer -= dt;
+          if (spawnTimer <= 0) {
+            const h = 16 + Math.floor(Math.random() * 18);
+            const isDouble = Math.random() > 0.62 && score > 15;
+            obstacles.push({ x: W + 10, w: 10 + Math.floor(Math.random() * 6), h, double: isDouble });
+            spawnTimer = Math.max(38, 86 - speed * 4.5 + Math.random() * 34);
+          }
+
+          for (let i = obstacles.length - 1; i >= 0; i--) {
+            const o = obstacles[i];
+            o.x -= speed * dt;
+            if (o.x + o.w + 14 < 0) {
+              obstacles.splice(i, 1);
+              continue;
+            }
+            const hitMain =
+              PLAYER_X + PLAYER_SIZE - 3 > o.x &&
+              PLAYER_X + 3 < o.x + o.w &&
+              py + PLAYER_SIZE - 2 > GROUND_Y - o.h;
+            const o2h = Math.max(12, o.h - 6);
+            const hitSecond = o.double &&
+              PLAYER_X + PLAYER_SIZE - 3 > o.x + o.w + 3 &&
+              PLAYER_X + 3 < o.x + o.w + 11 &&
+              py + PLAYER_SIZE - 2 > GROUND_Y - o2h;
+            if (hitMain || hitSecond) {
+              state = 'over';
+              try { localStorage.setItem('swe3tie_egg_best', String(best)); } catch {}
+              spawnBurst(PLAYER_X + PLAYER_SIZE / 2, py + PLAYER_SIZE / 2, 16);
+            }
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 0.22 * dt;
+          pt.life -= 0.03 * dt;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+
+        drawFrame();
+        raf = requestAnimationFrame(step);
+      }
+
+      window.__startEggGame = function () {
+        lastTime = 0;
+        drawFrame();
+        if (raf === null) raf = requestAnimationFrame(step);
+      };
+
+      window.__stopEggGame = function () {
+        if (raf !== null) {
+          cancelAnimationFrame(raf);
+          raf = null;
+        }
+        state = 'idle';
+        resetGame();
+      };
+
+      gCanvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        jumpOrStart();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (window.__paletteOpen) return;
+        if (!window.__isEggOpen || !window.__isEggOpen()) return;
+        if (e.code === 'Space' || e.code === 'ArrowUp') {
+          e.preventDefault();
+          jumpOrStart();
+        }
+      });
+    })();
+
+    // 11. Secret Gravity & Drag-Throw Playground (type "gravity" in Ctrl+K)
+    (function initGravityEgg() {
+      const barEl = document.getElementById('gravity-bar');
+      const restoreBtn = document.getElementById('gravity-restore-btn');
+      const sections = Array.from(document.querySelectorAll('main > section'));
+      let active = false;
+      let isRestoring = false;
+      let restoreStartTime = 0;
+      let gravityStartTime = 0;
+      let originSectionIdx = 0;
+      let rafId = null;
+      let bodies = [];
+      let dragged = null;
+      let grabLocalX = 0;
+      let grabLocalY = 0;
+      let curPX = 0;
+      let curPY = 0;
+      let lastPX = 0;
+      let lastPY = 0;
+      let pVelX = 0;
+      let pVelY = 0;
+
+      function pickAllTargets() {
+        const list = Array.from(
+          document.querySelectorAll(
+            'main > section .meta-chip, main > section .btn, main > section .hero-card, main > section .eco-card, main > section .stack-item, main > section .contact-card'
+          )
+        );
+        // Sort deepest children BEFORE their parent (.hero-card) so detaching & reverse-restoring are exact
+        list.sort((a, b) => (a.contains(b) ? 1 : b.contains(a) ? -1 : 0));
+        return list;
+      }
+
+      function grabBodyFromEvent(e) {
+        if (!active || e.button !== 0 || dragged) return;
+        const target = e.target && e.target.closest ? e.target.closest('.is-physics-body') : null;
+        if (!target) return;
+        const body = bodies.find((b) => b.el === target);
+        if (!body) return;
+        e.preventDefault();
+        e.stopPropagation();
+        dragged = body;
+        curPX = e.clientX;
+        curPY = e.clientY;
+        lastPX = e.clientX;
+        lastPY = e.clientY;
+        pVelX = 0;
+        pVelY = 0;
+        const cx = body.x + body.w / 2;
+        const cy = (body.y - window.scrollY) + body.h / 2;
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+        const rad = (-body.rot * Math.PI) / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+        grabLocalX = dx * cos - dy * sin;
+        grabLocalY = dx * sin + dy * cos;
+        body.el.style.zIndex = '250';
+        body.el.style.boxShadow = '0 18px 42px rgba(0, 0, 0, 0.45)';
+        document.body.classList.add('cursor-down');
+      }
+
+      window.addEventListener('pointerdown', grabBodyFromEvent, true);
+
+      function onPointerMove(e) {
+        if (!dragged) return;
+        curPX = e.clientX;
+        curPY = e.clientY;
+      }
+
+      function onPointerUp() {
+        if (!dragged) return;
+        dragged.thrownAt = performance.now();
+        dragged.vx = Math.max(-46, Math.min(46, pVelX * 1.65));
+        dragged.vy = Math.max(-46, Math.min(46, pVelY * 1.65));
+        dragged.vrot = Math.max(-9.5, Math.min(9.5, dragged.vrot * 0.95 + pVelX * 0.1));
+        dragged.el.style.zIndex = '240';
+        dragged.el.style.boxShadow = '';
+        dragged = null;
+        document.body.classList.remove('cursor-down');
+      }
+
+      function onClickCapture(e) {
+        if (!active) return;
+        if (e.target && e.target.closest && e.target.closest('#gravity-bar, #cmd-backdrop')) return;
+        e.preventDefault();
+        e.stopPropagation();
+      }
+
+      function step() {
+        if (!active) {
+          rafId = null;
+          return;
+        }
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const viewTopY = window.scrollY;
+        const docH = document.documentElement.scrollHeight;
+        const GRAVITY = 0.56;
+        const RESTITUTION = 0.34; // harder, more solid floor thud
+        const FLOOR_FRICTION = 0.88;
+
+        function getEffectiveSize(b) {
+          const rad = (b.rot * Math.PI) / 180;
+          const c = Math.abs(Math.cos(rad));
+          const s = Math.abs(Math.sin(rad));
+          return {
+            ew: b.w * c + b.h * s,
+            eh: b.w * s + b.h * c
+          };
+        }
+
+        if (isRestoring) {
+          const elapsed = performance.now() - restoreStartTime;
+          let maxErr = 0;
+          const sy = window.scrollY;
+          for (let i = 0; i < bodies.length; i++) {
+            const b = bodies[i];
+            const pr = b.placeholder.getBoundingClientRect();
+            const tx = pr.left;
+            const ty = pr.top + sy;
+            const ex = tx - b.x;
+            const ey = ty - b.y;
+            const err = Math.hypot(ex, ey) + Math.abs(b.rot) * 0.4;
+            if (err > maxErr) maxErr = err;
+
+            // Staggered top-to-bottom return: upper elements launch first so they don't all pile up
+            const delay = b.restoreDelay || 0;
+            if (elapsed < delay) {
+              b.vx *= 0.85;
+              b.vy *= 0.85;
+              continue;
+            }
+
+            // Gentle steering avoidance away from nearby flying bodies to minimize collisions
+            let steerX = 0;
+            let steerY = 0;
+            const acx = b.x + b.w / 2;
+            const acy = b.y + b.h / 2;
+            for (let j = 0; j < bodies.length; j++) {
+              if (i === j) continue;
+              const o = bodies[j];
+              // Nested chips/buttons should glide right back inside their parent .hero-card without steering away
+              if ((b.isHeroChild && o.isHeroCard) || (b.isHeroCard && o.isHeroChild)) continue;
+              const bcx = o.x + o.w / 2;
+              const bcy = o.y + o.h / 2;
+              const dx = acx - bcx;
+              const dy = acy - bcy;
+              const minSepX = (b.w + o.w) * 0.5 + 16;
+              const minSepY = (b.h + o.h) * 0.5 + 16;
+              if (Math.abs(dx) < minSepX && Math.abs(dy) < minSepY) {
+                const dist = Math.hypot(dx, dy) || 1;
+                const strength = (1 - dist / Math.hypot(minSepX, minSepY)) * 1.4;
+                steerX += (dx / dist) * strength;
+                steerY += (dy / dist) * strength;
+              }
+            }
+
+            const localT = elapsed - delay;
+            const pull = localT > 600 ? 0.24 : 0.14;
+            const steerFade = Math.max(0, 1 - err / 260) * 0.25 + (err > 120 ? 1 : 0);
+            b.vx = (b.vx + ex * pull + steerX * steerFade) * 0.72;
+            b.vy = (b.vy + ey * pull + steerY * steerFade) * 0.72;
+            b.x += b.vx;
+            b.y += b.vy;
+            b.rot *= 0.82;
+            b.vrot *= 0.7;
+          }
+
+          if (maxErr < 2.5 || elapsed > 1650) {
+            finalizeRestore();
+            return;
+          }
+        } else {
+          for (let i = 0; i < bodies.length; i++) {
+            const b = bodies[i];
+            if (b === dragged) {
+              pVelX = (curPX - lastPX) * 0.72 + pVelX * 0.28;
+              pVelY = (curPY - lastPY) * 0.72 + pVelY * 0.28;
+              lastPX = curPX;
+              lastPY = curPY;
+
+              const rad = (b.rot * Math.PI) / 180;
+              const cos = Math.cos(rad);
+              const sin = Math.sin(rad);
+              const rx = grabLocalX * cos - grabLocalY * sin;
+              const ry = grabLocalX * sin + grabLocalY * cos;
+
+              const targetWorldY = curPY + window.scrollY;
+              const grabWorldX = b.x + b.w / 2 + rx;
+              const grabWorldY = b.y + b.h / 2 + ry;
+              const fx = (curPX - grabWorldX) * 0.46;
+              const fy = (targetWorldY - grabWorldY) * 0.46 + GRAVITY * 0.7;
+
+              b.vx = (b.vx + fx) * 0.78;
+              b.vy = (b.vy + fy) * 0.78;
+              b.x += b.vx;
+              b.y += b.vy;
+
+              const inertia = Math.max(1250, (b.w * b.w + b.h * b.h) * 0.21);
+              const torque = rx * fy - ry * fx;
+              b.vrot = (b.vrot + (torque / inertia) * 180 / Math.PI) * 0.89;
+              b.rot += b.vrot;
+
+              const dSize = getEffectiveSize(b);
+              const dTopY = viewTopY + 64;
+              const dFloorY = viewTopY + H - 6;
+              let dcx = b.x + b.w / 2;
+              let dcy = b.y + b.h / 2;
+              if (dcx - dSize.ew / 2 < 4) {
+                b.x = 4 + dSize.ew / 2 - b.w / 2;
+                b.vx = 0;
+              } else if (dcx + dSize.ew / 2 > W - 4) {
+                b.x = W - 4 - dSize.ew / 2 - b.w / 2;
+                b.vx = 0;
+              }
+              if (dcy - dSize.eh / 2 < dTopY) {
+                b.y = dTopY + dSize.eh / 2 - b.h / 2;
+                b.vy = 0;
+              }
+              dcy = b.y + b.h / 2;
+              if (dcy + dSize.eh / 2 < dFloorY - 38) {
+                b.slamArmed = true;
+              }
+              if (dcy + dSize.eh / 2 > dFloorY) {
+                const slamSpeed = Math.max(0, b.vy, pVelY);
+                b.y = dFloorY - dSize.eh / 2 - b.h / 2;
+                b.vy = -slamSpeed * 0.15;
+                if (b.slamArmed && slamSpeed > 8 && window.__addBreakImpact) {
+                  b.slamArmed = false;
+                  const damage = slamSpeed * Math.min(42, b.mass) * 1.9;
+                  window.__addBreakImpact(damage);
+                }
+              }
+              continue;
+            }
+
+            b.vy += GRAVITY;
+            b.x += b.vx;
+            b.y += b.vy;
+            b.rot += b.vrot;
+            b.vrot *= 0.975;
+
+            const { ew, eh } = getEffectiveSize(b);
+            const cx = b.x + b.w / 2;
+            const cy = b.y + b.h / 2;
+
+            // Always collide against the real document boundaries so scrolling never drags/pushes the pile!
+            const topLimit = 64;
+            const floorLimit = docH - 6;
+
+            if (cx - ew / 2 < 4) {
+              b.x = 4 + ew / 2 - b.w / 2;
+              b.vx = Math.abs(b.vx) * RESTITUTION;
+              b.vrot += b.vy * 0.04;
+            } else if (cx + ew / 2 > W - 4) {
+              b.x = W - 4 - ew / 2 - b.w / 2;
+              b.vx = -Math.abs(b.vx) * RESTITUTION;
+              b.vrot -= b.vy * 0.04;
+            }
+
+            if (cy - eh / 2 < topLimit) {
+              b.y = topLimit + eh / 2 - b.h / 2;
+              b.vy = Math.abs(b.vy) * RESTITUTION;
+            }
+
+            if (cy + eh / 2 > floorLimit) {
+              const impactSpeed = Math.abs(b.vy);
+              b.y = floorLimit - eh / 2 - b.h / 2;
+              if (impactSpeed > 6 && b.vy > 0 && window.__addBreakImpact) {
+                const nowT = performance.now();
+                const inInitialDrop = (nowT - gravityStartTime) < 2600;
+                const isPlayerThrow = b.thrownAt && (nowT - b.thrownAt) < 3500;
+                if (inInitialDrop && !isPlayerThrow) {
+                  window.__addBreakImpact(impactSpeed * Math.min(18, b.mass) * 0.35, 0.36);
+                } else if (isPlayerThrow) {
+                  const damage = impactSpeed * Math.min(42, b.mass) * 1.75;
+                  window.__addBreakImpact(damage);
+                }
+              }
+              if (impactSpeed > 1.2) {
+                b.vy = -impactSpeed * RESTITUTION;
+              } else {
+                b.vy = 0;
+              }
+              b.vx *= FLOOR_FRICTION;
+              b.vrot *= 0.85;
+            }
+          }
+        }
+
+        // Solid pairwise rotated-AABB collision with mass-weighted separation & impulse
+        // (tiny chips/buttons bounce off big cards instead of shoving heavy cards around!)
+        for (let pass = 0; pass < 3; pass++) {
+          for (let i = 0; i < bodies.length; i++) {
+            const a = bodies[i];
+            const ea = getEffectiveSize(a);
+            for (let j = i + 1; j < bodies.length; j++) {
+              const b = bodies[j];
+              // When restoring, let nested chips/buttons pass straight back inside their parent .hero-card
+              if (isRestoring && ((a.isHeroChild && b.isHeroCard) || (a.isHeroCard && b.isHeroChild))) continue;
+              const eb = getEffectiveSize(b);
+              const ax = a.x + a.w / 2, ay = a.y + a.h / 2;
+              const bx = b.x + b.w / 2, by = b.y + b.h / 2;
+              const dx = bx - ax, dy = by - ay;
+              const ox = (ea.ew + eb.ew) / 2 - Math.abs(dx);
+              const oy = (ea.eh + eb.eh) / 2 - Math.abs(dy);
+              if (ox > 0 && oy > 0) {
+                const aStatic = (a === dragged);
+                const bStatic = (b === dragged);
+                const invA = aStatic ? 0 : (1 / a.mass);
+                const invB = bStatic ? 0 : (1 / b.mass);
+                const invSum = invA + invB;
+                if (invSum === 0) continue;
+                const shareA = invA / invSum;
+                const shareB = invB / invSum;
+                const bounce = 0.5;
+                if (ox < oy) {
+                  const nx = dx >= 0 ? 1 : -1;
+                  a.x -= nx * ox * shareA;
+                  b.x += nx * ox * shareB;
+                  const rvx = (b.vx - a.vx) * nx;
+                  if (rvx < 0) {
+                    const imp = -(1 + bounce) * rvx / invSum;
+                    a.vx -= imp * invA * nx;
+                    b.vx += imp * invB * nx;
+                    a.vrot -= imp * invA * 0.055;
+                    b.vrot += imp * invB * 0.055;
+                  }
+                } else {
+                  const ny = dy >= 0 ? 1 : -1;
+                  a.y -= ny * oy * shareA;
+                  b.y += ny * oy * shareB;
+                  const rvy = (b.vy - a.vy) * ny;
+                  if (rvy < 0) {
+                    const imp = -(1 + bounce) * rvy / invSum;
+                    a.vy -= imp * invA * ny;
+                    b.vy += imp * invB * ny;
+                    a.vx *= 0.94;
+                    b.vx *= 0.94;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        const scrollYNow = window.scrollY;
+        for (let i = 0; i < bodies.length; i++) {
+          const b = bodies[i];
+          const sc = b === dragged ? 1.03 : 1;
+          b.el.style.left = `${b.x.toFixed(1)}px`;
+          b.el.style.top = `${(b.y - scrollYNow).toFixed(1)}px`;
+          b.el.style.transform = `rotate(${b.rot.toFixed(2)}deg) scale(${sc})`;
+        }
+
+        rafId = requestAnimationFrame(step);
+      }
+
+      function enableGravity() {
+        if (active) return;
+        const targets = pickAllTargets();
+        if (targets.length === 0) return;
+
+        active = true;
+        isRestoring = false;
+        gravityStartTime = performance.now();
+        // Record starting section so Restore smoothly flies back to where you were
+        originSectionIdx = 0;
+        let bestD = Infinity;
+        sections.forEach((sec, idx) => {
+          const d = Math.abs(sec.getBoundingClientRect().top);
+          if (d < bestD) { bestD = d; originSectionIdx = idx; }
+        });
+        window.__gravityOn = true;
+        document.body.classList.add('gravity-on');
+        if (barEl) {
+          barEl.classList.add('is-show');
+          barEl.setAttribute('aria-hidden', 'false');
+        }
+
+        const scrollYStart = window.scrollY;
+        // Snapshot rects & computed typography BEFORE detaching into document.body
+        const snapshots = targets.map((el) => {
+          const rect = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          const parentHeroEl = el.closest('.hero-card');
+          return {
+            el,
+            parent: el.parentNode,
+            nextSibling: el.nextSibling,
+            isHeroChild: Boolean(parentHeroEl && parentHeroEl !== el),
+            isHeroCard: el.classList.contains('hero-card'),
+            rect,
+            worldX: rect.left,
+            worldY: rect.top + scrollYStart,
+            cssText: el.style.cssText,
+            font: {
+              fontFamily: cs.fontFamily,
+              fontSize: cs.fontSize,
+              fontWeight: cs.fontWeight,
+              lineHeight: cs.lineHeight,
+              letterSpacing: cs.letterSpacing,
+              color: cs.color
+            }
+          };
+        });
+
+        const count = snapshots.length;
+        bodies = snapshots.map(({ el, parent, nextSibling, isHeroChild, isHeroCard, rect, worldX, worldY, cssText, font }, idx) => {
+          const placeholder = document.createElement('div');
+          placeholder.style.width = `${rect.width}px`;
+          placeholder.style.height = `${rect.height}px`;
+          placeholder.style.visibility = 'hidden';
+          placeholder.style.flexShrink = '0';
+          parent.insertBefore(placeholder, nextSibling);
+
+          // Move directly to document.body so position:fixed is unaffected by section transforms/filters
+          document.body.appendChild(el);
+          el.classList.add('is-physics-body');
+          el.style.position = 'fixed';
+          el.style.margin = '0';
+          el.style.left = `${worldX}px`;
+          el.style.top = `${worldY - scrollYStart}px`;
+          el.style.width = `${rect.width}px`;
+          el.style.height = `${rect.height}px`;
+          el.style.fontFamily = font.fontFamily;
+          el.style.fontSize = font.fontSize;
+          el.style.fontWeight = font.fontWeight;
+          el.style.lineHeight = font.lineHeight;
+          el.style.letterSpacing = font.letterSpacing;
+          el.style.color = font.color;
+          el.style.opacity = '1';
+          el.style.filter = 'none';
+          el.style.zIndex = '240';
+          el.style.transform = 'rotate(0deg)';
+
+          // Spread evenly across the viewport width so cards fan out instead of piling in the center
+          const norm = count > 1 ? (idx / (count - 1)) * 2 - 1 : 0; // -1 (left) -> +1 (right)
+          const spreadVx = norm * 22 + (Math.random() - 0.5) * 6;
+          const liftVy = -(2 + Math.random() * 5);
+
+          return {
+            el,
+            parent,
+            placeholder,
+            isHeroChild,
+            isHeroCard,
+            origCss: cssText,
+            x: worldX,
+            y: worldY,
+            w: rect.width,
+            h: rect.height,
+            mass: Math.max(1, (rect.width * rect.height) / 3000),
+            vx: spreadVx,
+            vy: liftVy,
+            rot: 0,
+            vrot: norm * 1.4 + (Math.random() - 0.5) * 2.2
+          };
+        });
+
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+        window.addEventListener('pointercancel', onPointerUp);
+        document.addEventListener('click', onClickCapture, true);
+        if (window.__showToast) window.__showToast('GRAVITY: ON');
+        // Fast camera whoosh down to the last section to watch everything rain & pile up
+        if (window.__goToSection) window.__goToSection(sections.length - 1);
+        rafId = requestAnimationFrame(step);
+      }
+
+      function finalizeRestore() {
+        active = false;
+        isRestoring = false;
+        window.__gravityOn = false;
+        dragged = null;
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        document.body.classList.remove('gravity-on');
+        if (barEl) {
+          barEl.classList.remove('is-show');
+          barEl.setAttribute('aria-hidden', 'true');
+        }
+        // Restore in reverse order so nested buttons/chips re-attach inside .hero-card properly!
+        for (let i = bodies.length - 1; i >= 0; i--) {
+          const b = bodies[i];
+          b.el.removeEventListener('pointerdown', grabBodyFromEvent);
+          b.el.classList.remove('is-physics-body');
+          b.el.style.cssText = b.origCss;
+          if (b.placeholder && b.placeholder.parentNode) {
+            b.placeholder.parentNode.insertBefore(b.el, b.placeholder);
+            b.placeholder.parentNode.removeChild(b.placeholder);
+          }
+        }
+        bodies = [];
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+        document.removeEventListener('click', onClickCapture, true);
+        if (window.__updateScrollReveals) window.__updateScrollReveals();
+        if (window.__showToast) window.__showToast('GRAVITY: OFF');
+      }
+
+      function disableGravity() {
+        if (!active || isRestoring) return;
+        isRestoring = true;
+        // Unlock spring scroll IMMEDIATELY on Restore/Esc (no waiting for fly-back to finish!)
+        window.__gravityOn = false;
+        dragged = null;
+        restoreStartTime = performance.now();
+        // Assign staggered top-to-bottom delays based on each element's original document Y
+        const sy = window.scrollY;
+        const sorted = bodies
+          .map((b) => ({ b, homeY: b.placeholder.getBoundingClientRect().top + sy }))
+          .sort((a, b) => a.homeY - b.homeY);
+        const denom = Math.max(1, sorted.length - 1);
+        sorted.forEach(({ b }, i) => {
+          b.restoreDelay = (i / denom) * 420;
+        });
+        if (barEl) {
+          barEl.classList.remove('is-show');
+          barEl.setAttribute('aria-hidden', 'true');
+        }
+        if (window.__goToSection) window.__goToSection(originSectionIdx);
+        if (window.__showToast) window.__showToast('RESTORING...');
+      }
+
+      window.__shockwaveGravity = function (ox, oy, radius) {
+        if (!active || bodies.length === 0) return;
+        const maxR = radius || 560;
+        const sy = window.scrollY;
+        for (let i = 0; i < bodies.length; i++) {
+          const b = bodies[i];
+          if (b === dragged) continue;
+          const bx = b.x + b.w / 2;
+          const by = (b.y - sy) + b.h / 2;
+          const dx = bx - ox;
+          const dy = by - oy;
+          const dist = Math.hypot(dx, dy);
+          if (dist < maxR) {
+            const safeDist = Math.max(12, dist);
+            const falloff = 1 - dist / maxR;
+            const massScale = Math.min(1.4, Math.max(0.45, 5 / Math.sqrt(b.mass)));
+            const force = (falloff * 26 + 6) * massScale;
+            b.vx += (dx / safeDist) * force;
+            b.vy += (dy / safeDist) * force - falloff * 10;
+            b.vrot += (dx >= 0 ? 1 : -1) * falloff * 5.5;
+          }
+        }
+      };
+
+      window.__getGravityBodyRect = function (el) {
+        const b = bodies.find((item) => item.el === el);
+        if (!b) return null;
+        return {
+          cx: b.x + b.w / 2,
+          cy: (b.y - window.scrollY) + b.h / 2,
+          w: b.w,
+          h: b.h,
+          rot: b.rot
+        };
+      };
+
+      window.__disableGravitySilent = function () {
+        if (!active) return;
+        active = false;
+        window.__gravityOn = false;
+        dragged = null;
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        document.body.classList.remove('gravity-on');
+        if (barEl) {
+          barEl.classList.remove('is-show');
+          barEl.setAttribute('aria-hidden', 'true');
+        }
+        for (let i = bodies.length - 1; i >= 0; i--) {
+          const b = bodies[i];
+          b.el.classList.remove('is-physics-body');
+          b.el.style.cssText = b.origCss;
+          if (b.placeholder && b.placeholder.parentNode) {
+            b.placeholder.parentNode.insertBefore(b.el, b.placeholder);
+            b.placeholder.parentNode.removeChild(b.placeholder);
+          }
+        }
+        bodies = [];
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+        document.removeEventListener('click', onClickCapture, true);
+        if (window.__updateScrollReveals) window.__updateScrollReveals();
+      };
+
+      window.__toggleGravity = () => {
+        if (active) disableGravity();
+        else enableGravity();
+      };
+
+      if (restoreBtn) restoreBtn.addEventListener('click', disableGravity);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && active && !window.__paletteOpen) {
+          disableGravity();
         }
       });
     })();
