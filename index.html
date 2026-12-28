@@ -2432,7 +2432,7 @@
 
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const COMMIT_PULL = 260;       // requires deliberate pull (~2-3 wheel ticks); 1 tick springs back
-      const RESISTANCE = 220;        // balanced rubber-band curve for wider pull range
+      const RESISTANCE = 300;        // stiffer rubber-band so the page travels less per pull
       const RELEASE_DELAY = 90;      // ms after input stops before spring snaps back or commits
       const ANIM_DURATION = 520;     // smooth snap transition duration (ms)
       const INERTIA_COOLDOWN = 200;  // ignore trailing inertia after committing a section
@@ -2476,7 +2476,7 @@
         const dir = pull >= 0 ? 1 : -1;
         const canMove = (dir > 0 && currentIndex < sections.length - 1) || (dir < 0 && currentIndex > 0);
         if (!canMove) return 0; // clamped cleanly at page boundaries
-        const maxPull = vh * 0.34; // allow peeking up to 34% with clear spring resistance
+        const maxPull = vh * 0.18; // tighter peek travel with clear spring resistance
         return dir * maxPull * (1 - Math.exp(-Math.abs(pull) / RESISTANCE));
       }
 
