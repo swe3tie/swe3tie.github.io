@@ -1,262 +1,3270 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@swe3tie</title>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fira+Mono&display=swap"
-      rel="stylesheet"
-    >
-    <link
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-      rel="stylesheet"
-    >
-    <link rel="icon" type="image/png" href="favicon.png">
-    <style>
-      body {
-        margin: 0;
-        font-family: "Fira Mono", monospace;
-        color: #ffffff;
-        background: #000;
-        overflow: hidden;
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@swe3tie</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #070709;
+      --bg-surface: #0e0e11;
+      --bg-elevated: #15151a;
+
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-default: rgba(255, 255, 255, 0.16);
+      --border-strong: rgba(255, 255, 255, 0.34);
+
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --text-inverted: #070709;
+
+      --accent: #f4f4f5;
+      --accent-hover: #d4d4d8;
+      --pattern-color: rgba(255, 255, 255, 0.08);
+      --pattern-size: 36px;
+
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --radius-control: 2px;
+      --container-max: 860px;
+      --nav-height: 60px;
+      --transition-fast: 140ms cubic-bezier(0.2, 0, 0, 1);
+      --transition-reveal: 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-padding-top: 0;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      background-image:
+        linear-gradient(to right, var(--pattern-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--pattern-color) 1px, transparent 1px);
+      background-size: var(--pattern-size) var(--pattern-size);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      animation: grid-drift 10s linear infinite;
+    }
+
+    @keyframes grid-drift {
+      0% { background-position: 0 0; }
+      100% { background-position: 36px 36px; }
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 25% 50%, transparent 0%, rgba(7, 7, 9, 0.72) 80%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* === Custom Cursor === */
+    @media (pointer: fine) {
+      *, *::before, *::after {
+        cursor: none !important;
       }
 
-      #bg {
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        z-index: 0;
-        background: #000;
+      .cursor-dot,
+      .cursor-ring {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 9999;
+        opacity: 0;
+        mix-blend-mode: difference;
+        will-change: transform, width, height, opacity;
       }
 
-      .container {
-        position: relative;
-        z-index: 1;
-        height: 100vh;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+      .cursor-dot {
+        width: 4px;
+        height: 4px;
+        background-color: #ffffff;
+        transform: translate(-50%, -50%);
+        transition: opacity 160ms ease;
       }
 
-      .card {
-        border: 1px solid #babaff;
-        padding: 1.5rem; /* was 3rem */
-        text-align: left;
-        width: 500px;
-        min-height: 200px; /* increase height */
-        background: rgba(0, 0, 0, 0.7);
-      }
-
-      .card h1 {
-        min-height: 3rem;
-        display: block;
-        margin: 0;
-        font-size: 2rem;
-        position: relative;
-      }
-
-      .card p {
-        font-size: 1rem;
-        margin: 1rem 0;
-      }
-
-      .links {
-        margin-top: 1rem;
-        text-align: center;
-      }
-
-      .links a {
-        display: inline-block;
-        margin: 0 0.5rem;
-        padding: 0.6rem 1.2rem;
-        border: 2px solid #e2e2ff;
-        color: #e2e2ff;
-        text-decoration: none;
-        border-radius: 8px;
-        font-size: 1rem;
-        font-weight: bold;
-        background: transparent;
-        transition: all 0.3s ease;
-      }
-
-      .links a:hover {
-        color: #fff;
-        text-shadow: 0 0 2px #fff, 0 0 4px #fff, 0 0 6px #fff, 0 0 8px #e6b3ff;
-        border-color: #e6b3ff;
-      }
-
-      #typewriter {
-        min-height: 4rem; /* enough space for ~3 lines */
-        display: block;
-        font-size: 1.02rem;
-      }
-      .title {
-        font-size: 1.5rem;
-      }
-      .badge {
-        display: inline-block;
-        padding: 0.1rem 0.4rem;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.1);
-        color: #fff;
-        font-size: 0.75rem;
-        line-height: 1rem;
-      }
-      .favicon {
-        position: absolute;
-        top: 0.8rem;
-        right: 0.8rem;
+      .cursor-ring {
         width: 24px;
         height: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        border-radius: var(--radius-control);
+        transform: translate(-50%, -50%);
+        transition:
+          border-color 160ms ease,
+          background-color 160ms ease,
+          opacity 160ms ease;
       }
-    </style>
-  </head>
-  <body>
-    <canvas id="bg"></canvas>
 
-    <div class="container">
-      <div class="card">
-        <img type="image/png" href="favicon.png" class="favicon">
-        <small
-          ><span class="badge">swe3tie</span> •
-          <span class="badge">he/him</span> •
-          <span class="badge"><span id="age"></span> years old</span></small
-        >
-        <div class="title">Hi. I'm <b>swe3tie</b></div>
-        <p id="typewriter"></p>
-        <div class="links">
-          <a href="mailto:dradangsuy@gmail.com">
-            <i class="fas fa-envelope fa-lg"></i> email
-          </a>
-          <a href="https://github.com/swe3tie" target="_blank">
-            <i class="fab fa-github fa-lg"></i> github
-          </a>
+      .cursor-visible .cursor-dot,
+      .cursor-visible .cursor-ring {
+        opacity: 1;
+      }
+
+      .cursor-hover .cursor-ring {
+        border-color: #ffffff;
+        background-color: rgba(255, 255, 255, 0.08);
+      }
+
+      .cursor-card .cursor-ring {
+        border-color: #ffffff;
+        background-color: rgba(255, 255, 255, 0.04);
+      }
+
+      .cursor-down .cursor-ring {
+        background-color: rgba(255, 255, 255, 0.22);
+      }
+    }
+
+    @media (pointer: coarse) {
+      .cursor-dot,
+      .cursor-ring {
+        display: none;
+      }
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 clamp(20px, 4vw, 32px);
+    }
+
+    .sys-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* === Navbar === */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--nav-height);
+      z-index: 50;
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: rgba(7, 7, 9, 0.72);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-control);
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      background-color: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    nav a {
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      transition: color var(--transition-fast);
+    }
+
+    nav a:hover {
+      color: var(--text-primary);
+    }
+
+    /* === Hero === */
+    .hero {
+      min-height: 100vh;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: var(--nav-height);
+      position: relative;
+    }
+
+    .scroll-cue {
+      position: absolute;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text-muted);
+      transition: opacity 260ms ease, color var(--transition-fast);
+    }
+
+    .scroll-cue:hover {
+      color: var(--text-primary);
+    }
+
+    .scroll-cue.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scroll-cue-line {
+      width: 1px;
+      height: 28px;
+      background: linear-gradient(to bottom, var(--border-strong), transparent);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll-cue-line::after {
+      content: '';
+      position: absolute;
+      top: -100%;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom, transparent, var(--text-primary), transparent);
+      animation: scrollCuePulse 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+
+    @keyframes scrollCuePulse {
+      0% { transform: translateY(0); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(200%); opacity: 0; }
+    }
+
+    .hero-card {
+      width: 100%;
+      max-width: 560px;
+      padding: clamp(28px, 4vw, 40px);
+      background-color: rgba(14, 14, 17, 0.72);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-control);
+      backdrop-filter: blur(8px);
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .meta-chip {
+      padding: 2px 6px;
+      border: 1px solid var(--border-subtle);
+      background-color: rgba(7, 7, 9, 0.7);
+      border-radius: var(--radius-control);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(44px, 7vw, 68px);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      margin: 0 0 16px;
+      color: var(--text-primary);
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
+    .glow-word {
+      position: relative;
+      display: inline-block;
+      transition: color 220ms ease;
+    }
+
+    .glow-word::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: -0.06em -0.12em;
+      padding: 0.06em 0.12em;
+      font-style: inherit;
+      color: transparent;
+      background-image: radial-gradient(
+        circle 76px at var(--gx, 50%) var(--gy, 50%),
+        #ffffff 0%,
+        rgba(244, 244, 245, 0.92) 26%,
+        rgba(244, 244, 245, 0.18) 62%,
+        transparent 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.45));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 240ms ease;
+      will-change: opacity, background-position;
+    }
+
+    .glow-word.is-glowing::after {
+      opacity: 1;
+    }
+
+    .hero p {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0 0 28px;
+      line-height: 1.7;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: var(--radius-control);
+      border: 1px solid transparent;
+      transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast),
+        color var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--text-primary);
+      color: var(--text-inverted);
+    }
+
+    .btn-primary:hover {
+      background-color: #d4d4d8;
+    }
+
+    .btn-secondary {
+      background-color: rgba(7, 7, 9, 0.75);
+      color: var(--text-primary);
+      border-color: var(--border-default);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+
+    /* === Projects === */
+    section.block {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: calc(var(--nav-height) + 32px) 0 80px;
+      border-top: 1px solid var(--border-subtle);
+      position: relative;
+    }
+
+    .section-head {
+      margin-bottom: 36px;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(30px, 4vw, 42px);
+      font-weight: 400;
+      margin: 8px 0 0;
+      line-height: 1.1;
+    }
+
+    .reveal {
+      opacity: var(--reveal-o, 1);
+      transform: translateY(var(--reveal-y, 0px)) scale(var(--reveal-s, 1));
+      transform-origin: center center;
+      will-change: opacity, transform;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .eco-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+      background-color: rgba(14, 14, 17, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      text-decoration: none;
+      color: inherit;
+      backdrop-filter: blur(6px);
+      transition:
+        border-color var(--transition-fast),
+        background-color var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    .eco-card:hover {
+      border-color: var(--border-strong);
+      background-color: rgba(21, 21, 26, 0.88);
+      transform: translateY(calc(var(--reveal-y, 0px) - 2px)) scale(var(--reveal-s, 1));
+    }
+
+    .eco-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .eco-name {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0 0 6px;
+    }
+
+    .eco-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0 0 20px;
+      line-height: 1.55;
+    }
+
+    .eco-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 12px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--text-muted);
+      flex-shrink: 0;
+      transition: background-color 220ms ease, box-shadow 220ms ease;
+    }
+
+    .status-dot.is-online {
+      background-color: #4ade80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.55);
+    }
+
+    .status-dot.is-offline {
+      background-color: #f87171;
+    }
+
+    /* === About / Now & Stack === */
+    .manifest {
+      border-top: 1px solid var(--border-default);
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .manifest-row {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 24px;
+      padding: 20px 4px;
+      border-bottom: 1px solid var(--border-subtle);
+      align-items: baseline;
+    }
+
+    .manifest-row:last-child {
+      border-bottom: none;
+    }
+
+    .manifest-key {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .manifest-val {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .manifest-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .manifest-item strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .manifest-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .stack-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .stack-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 14px;
+      background-color: rgba(14, 14, 17, 0.55);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      transition:
+        border-color var(--transition-fast),
+        background-color var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    .stack-item:hover {
+      border-color: var(--border-strong);
+      background-color: rgba(21, 21, 26, 0.8);
+      transform: translateY(-1px);
+    }
+
+    .stack-index {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .stack-name {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta-strip span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-strip b {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    @media (max-width: 680px) {
+      .manifest-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 16px 0;
+      }
+      .stack-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* === Contact === */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .contact-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+      padding: 20px;
+      background-color: rgba(14, 14, 17, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      text-decoration: none;
+      color: var(--text-primary);
+      backdrop-filter: blur(6px);
+      transition:
+        border-color var(--transition-fast),
+        background-color var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    .contact-card:hover {
+      border-color: var(--border-strong);
+      background-color: rgba(21, 21, 26, 0.88);
+      transform: translateY(-2px);
+    }
+
+    .contact-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .contact-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: color var(--transition-fast);
+    }
+
+    .contact-card:hover .contact-icon {
+      color: var(--text-primary);
+    }
+
+    .contact-arrow {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: transform var(--transition-fast), color var(--transition-fast);
+    }
+
+    .contact-card:hover .contact-arrow {
+      color: var(--text-primary);
+      transform: translate(2px, -2px);
+    }
+
+    .contact-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .contact-name {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .contact-handle {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 780px) {
+      .contact-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* === Footer === */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 24px 0 36px;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 680px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      nav {
+        gap: 14px;
+      }
+    }
+
+    /* === Break Easter Egg === */
+    #crack-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 120;
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+
+    #crack-overlay.is-visible {
+      opacity: 1;
+    }
+
+    #crack-overlay path {
+      fill: none;
+      stroke: #f4f4f5;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.7));
+    }
+
+    #break-edge-glow {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0;
+      background: #f8f8f8;
+      z-index: 110;
+      pointer-events: none;
+      box-shadow: 0 -18px 48px rgba(255, 255, 255, 0.35);
+    }
+
+    #break-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 260;
+    }
+
+    #easter-egg {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background-color: #f8f8f8;
+      color: #070709;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      opacity: 0;
+      transform: translateY(100%);
+      pointer-events: none;
+      transition:
+        transform 520ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 320ms ease;
+    }
+
+    #easter-egg.is-open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    #egg-dust-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .egg-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      width: 100%;
+      text-align: left;
+      border: 1px solid rgba(7, 7, 9, 0.14);
+      background-color: #ffffff;
+      padding: clamp(28px, 4vw, 44px);
+      border-radius: var(--radius-control);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.08);
+    }
+
+    .egg-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #71717a;
+      margin-bottom: 14px;
+    }
+
+    .egg-title {
+      font-family: var(--font-serif);
+      font-size: clamp(42px, 7vw, 62px);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      margin: 0 0 16px;
+      color: #070709;
+    }
+
+    .egg-title em {
+      font-style: italic;
+      color: #52525b;
+    }
+
+    .egg-copy {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.75;
+      color: #3f3f46;
+      margin: 0 0 22px;
+    }
+
+    .egg-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: #18181b;
+      background-color: #f4f4f5;
+      border: 1px solid rgba(7, 7, 9, 0.14);
+      border-radius: var(--radius-control);
+      margin-bottom: 26px;
+    }
+
+    .egg-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .egg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      padding: 0 18px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-radius: var(--radius-control);
+      border: 1px solid #070709;
+      background-color: #070709;
+      color: #f8f8f8;
+      transition: background-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .egg-btn:hover {
+      background-color: #27272a;
+    }
+
+    .egg-btn:active {
+      transform: scale(0.98);
+    }
+
+    body.egg-open .cursor-dot,
+    body.light-mode .cursor-dot {
+      background-color: #ffffff;
+    }
+
+    body.egg-open .cursor-ring,
+    body.light-mode .cursor-ring {
+      border-color: rgba(255, 255, 255, 0.85);
+    }
+
+    body.egg-open.cursor-hover .cursor-ring,
+    body.light-mode.cursor-hover .cursor-ring {
+      border-color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    body.egg-open.cursor-card .cursor-ring,
+    body.light-mode.cursor-card .cursor-ring {
+      border-color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    /* === Inline Copy & Toast === */
+    .copy-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background-color: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      flex-shrink: 0;
+      transition:
+        color var(--transition-fast),
+        border-color var(--transition-fast),
+        background-color var(--transition-fast);
+    }
+
+    .copy-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background-color: rgba(244, 244, 245, 0.08);
+    }
+
+    .copy-btn.is-copied {
+      color: var(--text-inverted);
+      background-color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    #toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 300;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      color: var(--text-primary);
+      background-color: rgba(14, 14, 17, 0.94);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-control);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #toast.is-show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #toast .toast-tag {
+      color: var(--text-muted);
+    }
+
+    body.egg-open #toast {
+      color: #070709;
+      background-color: rgba(255, 255, 255, 0.96);
+      border-color: rgba(7, 7, 9, 0.28);
+    }
+
+    body.egg-open #toast .toast-tag {
+      color: #71717a;
+    }
+
+    @media (max-width: 520px) {
+      #toast {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        justify-content: center;
+      }
+    }
+
+    /* === Command Palette === */
+    .cmd-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background-color: rgba(14, 14, 17, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      transition:
+        color var(--transition-fast),
+        border-color var(--transition-fast),
+        background-color var(--transition-fast);
+    }
+
+    .cmd-trigger:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background-color: var(--bg-elevated);
+    }
+
+    #cmd-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 280;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: clamp(64px, 14vh, 130px) 16px 24px;
+      background-color: rgba(7, 7, 9, 0.62);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+
+    #cmd-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .cmd-dialog {
+      width: 100%;
+      max-width: 520px;
+      background-color: rgba(14, 14, 17, 0.96);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-control);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      transform: translateY(-10px) scale(0.98);
+      transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #cmd-backdrop.is-open .cmd-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .cmd-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .cmd-prompt {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    #cmd-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    #cmd-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .cmd-esc {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+    }
+
+    #cmd-list {
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 6px;
+      scrollbar-width: none;
+    }
+
+    #cmd-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cmd-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-control);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-align: left;
+      transition: background-color 100ms ease, color 100ms ease, border-color 100ms ease;
+    }
+
+    .cmd-item.is-active,
+    .cmd-item:hover {
+      background-color: rgba(244, 244, 245, 0.08);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .cmd-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .cmd-group {
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      min-width: 44px;
+    }
+
+    .cmd-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 180px;
+    }
+
+    .cmd-empty {
+      padding: 20px 12px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .cmd-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    body.egg-open #cmd-backdrop {
+      background-color: rgba(248, 248, 248, 0.72);
+    }
+
+    body.egg-open .cmd-dialog {
+      background-color: rgba(255, 255, 255, 0.98);
+      border-color: rgba(7, 7, 9, 0.22);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.12);
+    }
+
+    body.egg-open .cmd-head,
+    body.egg-open .cmd-foot {
+      border-color: rgba(7, 7, 9, 0.1);
+    }
+
+    body.egg-open #cmd-input {
+      color: #070709;
+    }
+
+    body.egg-open .cmd-item {
+      color: #3f3f46;
+    }
+
+    body.egg-open .cmd-item.is-active,
+    body.egg-open .cmd-item:hover {
+      background-color: rgba(7, 7, 9, 0.06);
+      border-color: rgba(7, 7, 9, 0.12);
+      color: #070709;
+    }
+
+    @media (max-width: 520px) {
+      .cmd-trigger {
+        display: none;
+      }
+      .cmd-hint {
+        display: none;
+      }
+    }
+
+    /* === Right Page Indicator Rail === */
+    .page-rail {
+      position: fixed;
+      right: clamp(14px, 2.2vw, 28px);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      transition: opacity 220ms ease;
+    }
+
+    body.egg-open .page-rail {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .rail-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: none;
+      padding: 4px 0;
+      color: var(--text-muted);
+      transition: color var(--transition-fast);
+    }
+
+    .rail-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateX(4px);
+      transition: opacity 160ms ease, transform 160ms ease;
+      pointer-events: none;
+    }
+
+    .rail-item:hover .rail-label,
+    .rail-item.is-active .rail-label {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .rail-item.is-active .rail-label {
+      color: var(--text-secondary);
+    }
+
+    .rail-bar {
+      width: 12px;
+      height: 1px;
+      background-color: var(--border-strong);
+      transition:
+        width 240ms cubic-bezier(0.16, 1, 0.3, 1),
+        height 160ms ease,
+        background-color 180ms ease;
+    }
+
+    .rail-item:hover .rail-bar {
+      width: 20px;
+      background-color: var(--text-secondary);
+    }
+
+    .rail-item.is-active .rail-bar {
+      width: 26px;
+      height: 2px;
+      background-color: var(--text-primary);
+    }
+
+    @media (max-width: 720px) {
+      .page-rail {
+        display: none;
+      }
+    }
+
+    /* === Brand Button + Flashbang Light Mode Easter Egg (click "swe3tie" 5x) === */
+    button.brand {
+      background: transparent;
+      border: none;
+      padding: 0;
+      transition: transform 120ms ease;
+    }
+
+    button.brand.is-tap {
+      transform: scale(0.92);
+    }
+
+    .brand-mark {
+      transition: transform 120ms ease, border-color var(--transition-fast);
+    }
+
+    #flashbang {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background-color: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 3200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #flashbang.is-flash {
+      opacity: 1;
+      transition: none;
+    }
+
+    #flashbang-text {
+      position: fixed;
+      inset: 0;
+      z-index: 9997;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(56px, 11vw, 128px);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: #09090b;
+      user-select: none;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.96);
+      transition: opacity 0ms linear, transform 1800ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #flashbang-text.is-show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    #flashbang-text.is-out {
+      opacity: 0;
+      transform: scale(1.04);
+      transition:
+        opacity 1600ms ease,
+        transform 1600ms ease;
+    }
+
+    body.light-mode {
+      --bg-base: #ffffff;
+      --bg-surface: #f4f4f5;
+      --bg-elevated: #e4e4e7;
+
+      --border-subtle: rgba(9, 9, 11, 0.1);
+      --border-default: rgba(9, 9, 11, 0.2);
+      --border-strong: rgba(9, 9, 11, 0.42);
+
+      --text-primary: #09090b;
+      --text-secondary: #3f3f46;
+      --text-muted: #71717a;
+      --text-inverted: #ffffff;
+
+      --pattern-color: rgba(9, 9, 11, 0.08);
+    }
+
+    body.light-mode::before {
+      background: radial-gradient(circle at 25% 50%, transparent 0%, rgba(255, 255, 255, 0.72) 82%);
+    }
+
+    body.light-mode header {
+      background-color: rgba(255, 255, 255, 0.78);
+    }
+
+    body.light-mode .hero-card,
+    body.light-mode .eco-card,
+    body.light-mode .contact-card,
+    body.light-mode .stack-item {
+      background-color: rgba(255, 255, 255, 0.84);
+    }
+
+    body.light-mode .eco-card:hover,
+    body.light-mode .contact-card:hover,
+    body.light-mode .stack-item:hover {
+      background-color: rgba(244, 244, 245, 0.96);
+    }
+
+    body.light-mode .meta-chip,
+    body.light-mode .btn-secondary,
+    body.light-mode .cmd-trigger {
+      background-color: rgba(255, 255, 255, 0.9);
+    }
+
+    body.light-mode .btn-primary:hover {
+      background-color: #27272a;
+    }
+
+    body.light-mode .copy-btn {
+      background-color: rgba(9, 9, 11, 0.04);
+    }
+
+    body.light-mode .copy-btn:hover {
+      background-color: rgba(9, 9, 11, 0.09);
+    }
+
+    body.light-mode .glow-word::after {
+      background-image: radial-gradient(
+        circle 76px at var(--gx, 50%) var(--gy, 50%),
+        #09090b 0%,
+        rgba(9, 9, 11, 0.9) 28%,
+        rgba(9, 9, 11, 0.18) 62%,
+        transparent 100%
+      );
+      filter: drop-shadow(0 0 10px rgba(9, 9, 11, 0.25));
+    }
+
+    body.light-mode #toast {
+      background-color: rgba(255, 255, 255, 0.96);
+    }
+
+    body.light-mode #cmd-backdrop {
+      background-color: rgba(255, 255, 255, 0.65);
+    }
+
+    body.light-mode .cmd-dialog {
+      background-color: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.14);
+    }
+
+    body.light-mode .cmd-item.is-active,
+    body.light-mode .cmd-item:hover {
+      background-color: rgba(9, 9, 11, 0.06);
+    }
+  </style>
+</head>
+<body>
+  <div id="flashbang" aria-hidden="true"></div>
+  <div id="flashbang-text" aria-hidden="true">FLASHBANG!</div>
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs id="pixelate-defs"></defs>
+  </svg>
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+  <canvas id="bg-canvas"></canvas>
+
+  <div class="shell">
+    <header>
+      <div class="container nav-inner">
+        <button type="button" class="brand" id="brand-egg-btn" aria-label="swe3tie">
+          <span class="brand-mark">
+            <img src="/logo.png" alt="swe3tie" onerror="this.style.display='none'; this.parentElement.textContent='SW';" />
+          </span>
+          <span>swe3tie</span>
+        </button>
+        <nav>
+          <a href="#projects">Projects</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+          <button type="button" class="cmd-trigger" id="cmd-open-btn" aria-label="Open command palette">Ctrl K</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container">
+          <div class="hero-card reveal">
+            <div class="meta-row">
+              <span class="meta-chip">swe3tie</span>
+              <span class="meta-chip">he/him</span>
+              <span class="meta-chip" id="age-counter">14.22849697 years old</span>
+            </div>
+            <h1>Hi. I'm <em class="glow-word" data-text="swe3tie">swe3tie</em></h1>
+            <p>
+              Welcome to my little corner on the internet.<br />
+              I make, bake and break software (and sometimes hardware) for the most random projects :p.
+            </p>
+            <div class="actions">
+              <a href="mailto:dradangsuy@gmail.com" class="btn btn-primary">Email</a>
+              <a href="https://github.com/swe3tie" target="_blank" rel="noreferrer" class="btn btn-secondary">GitHub</a>
+              <a href="#projects" class="btn btn-secondary">Projects ↓</a>
+            </div>
+          </div>
         </div>
+        <a href="#projects" class="scroll-cue sys-label" id="scroll-cue" aria-label="Scroll to projects">
+          <span>Scroll</span>
+          <span class="scroll-cue-line" aria-hidden="true"></span>
+        </a>
+      </section>
+
+      <section class="block" id="projects">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="sys-label">Ecosystem</div>
+            <h2 class="section-title">Projects</h2>
+          </div>
+
+          <div class="grid-2">
+            <a href="https://sgcity.swe3tie.qzz.io" target="_blank" rel="noreferrer" class="eco-card reveal">
+              <div>
+                <div class="eco-top">
+                  <span class="sys-label">Game Server</span>
+                  <span class="sys-label status-badge" id="sgcity-status">
+                    <span class="status-dot" id="sgcity-dot" aria-hidden="true"></span>
+                    <span id="sgcity-status-text">Checking</span>
+                  </span>
+                </div>
+                <h3 class="eco-name">SG City</h3>
+                <p class="eco-desc">Minecraft Kingdoms &amp; Survival SMP server.</p>
+              </div>
+              <div class="eco-meta">
+                <span class="copy-row">
+                  <span>mc.swe3tie.qzz.io</span>
+                  <button type="button" class="copy-btn" data-copy="mc.swe3tie.qzz.io" aria-label="Copy server IP">Copy</button>
+                </span>
+                <span>↗</span>
+              </div>
+            </a>
+
+            <a href="https://github.com/SEAL-frontier/SealCore" target="_blank" rel="noreferrer" class="eco-card reveal reveal-delay-1">
+              <div>
+                <div class="eco-top">
+                  <span class="sys-label">Plugin</span>
+                  <span class="sys-label">WIP</span>
+                </div>
+                <h3 class="eco-name">SealCore</h3>
+                <p class="eco-desc">Core plugin powering the server ecosystem.</p>
+              </div>
+              <div class="eco-meta">
+                <span>SEAL-frontier/SealCore</span>
+                <span>↗</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="about">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="sys-label">About</div>
+            <h2 class="section-title">Now &amp; Stack</h2>
+          </div>
+
+          <div class="manifest reveal">
+            <div class="manifest-row">
+              <div class="manifest-key">Currently</div>
+              <div class="manifest-val">
+                <div class="manifest-item">
+                  <span>Building <strong>SealCore</strong> for the server ecosystem</span>
+                  <span class="manifest-tag">WIP</span>
+                </div>
+                <div class="manifest-item">
+                  <span>Maintaining <strong>SG City</strong> Minecraft SMP</span>
+                  <span class="manifest-tag">LIVE</span>
+                </div>
+                <div class="manifest-item">
+                  <span>Tinkering with random software &amp; hardware</span>
+                  <span class="manifest-tag">ALWAYS</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="manifest-row">
+              <div class="manifest-key">Stack</div>
+              <div class="stack-row">
+                <div class="stack-item">
+                  <span class="stack-index">01</span>
+                  <span class="stack-name">Antigravity</span>
+                </div>
+                <div class="stack-item">
+                  <span class="stack-index">02</span>
+                  <span class="stack-name">Codex</span>
+                </div>
+                <div class="stack-item">
+                  <span class="stack-index">03</span>
+                  <span class="stack-name">Claude Code</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="manifest-row">
+              <div class="manifest-key">Info</div>
+              <div class="meta-strip">
+                <span><b>LOC</b> VN</span>
+                <span><b>TZ</b> UTC+7</span>
+                <span><b>TIME</b> <span id="local-time">--:--:--</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="contact">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="sys-label">Reach Out</div>
+            <h2 class="section-title">Contact</h2>
+          </div>
+
+          <div class="contact-grid reveal">
+            <a href="https://github.com/swe3tie" target="_blank" rel="noreferrer" class="contact-card">
+              <div class="contact-card-top">
+                <svg class="contact-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 .5C5.648.5.5 5.648.5 12c0 5.084 3.292 9.397 7.868 10.917.575.106.785-.25.785-.556 0-.274-.01-1-.015-1.962-3.2.695-3.875-1.542-3.875-1.542-.523-1.33-1.278-1.684-1.278-1.684-1.044-.714.079-.7.079-.7 1.155.081 1.763 1.186 1.763 1.186 1.026 1.758 2.693 1.25 3.349.956.104-.743.402-1.25.73-1.538-2.555-.29-5.242-1.277-5.242-5.684 0-1.256.449-2.283 1.185-3.088-.119-.29-.513-1.459.112-3.042 0 0 .966-.309 3.164 1.179a10.99 10.99 0 0 1 2.88-.388c.977.004 1.962.132 2.88.388 2.196-1.488 3.161-1.179 3.161-1.179.627 1.583.233 2.752.114 3.042.738.805 1.184 1.832 1.184 3.088 0 4.418-2.692 5.39-5.255 5.675.413.356.781 1.057.781 2.13 0 1.538-.014 2.778-.014 3.156 0 .309.208.668.791.555C20.211 21.394 23.5 17.082 23.5 12 23.5 5.648 18.352.5 12 .5z"/>
+                </svg>
+                <span class="contact-arrow">↗</span>
+              </div>
+              <div class="contact-card-body">
+                <span class="contact-name">GitHub</span>
+                <span class="contact-handle">swe3tie</span>
+              </div>
+            </a>
+
+            <a href="https://discord.gg/yvC4smWyng" target="_blank" rel="noreferrer" class="contact-card">
+              <div class="contact-card-top">
+                <svg class="contact-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                </svg>
+                <span class="contact-arrow">↗</span>
+              </div>
+              <div class="contact-card-body">
+                <span class="contact-name">Discord</span>
+                <span class="copy-row">
+                  <span class="contact-handle">swxtie.</span>
+                  <button type="button" class="copy-btn" data-copy="swxtie." aria-label="Copy Discord username">Copy</button>
+                </span>
+              </div>
+            </a>
+
+            <a href="https://facebook.com/swxtie" target="_blank" rel="noreferrer" class="contact-card">
+              <div class="contact-card-top">
+                <svg class="contact-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/>
+                </svg>
+                <span class="contact-arrow">↗</span>
+              </div>
+              <div class="contact-card-body">
+                <span class="contact-name">Facebook</span>
+                <span class="contact-handle">swxtie</span>
+              </div>
+            </a>
+
+            <a href="https://instagram.com/ig.sw_" target="_blank" rel="noreferrer" class="contact-card">
+              <div class="contact-card-top">
+                <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+                <span class="contact-arrow">↗</span>
+              </div>
+              <div class="contact-card-body">
+                <span class="contact-name">Instagram</span>
+                <span class="contact-handle">ig.sw_</span>
+              </div>
+            </a>
+
+            <a href="https://www.tiktok.com/@.5th10._" target="_blank" rel="noreferrer" class="contact-card">
+              <div class="contact-card-top">
+                <svg class="contact-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                </svg>
+                <span class="contact-arrow">↗</span>
+              </div>
+              <div class="contact-card-body">
+                <span class="contact-name">TikTok</span>
+                <span class="contact-handle">.5th10._</span>
+              </div>
+            </a>
+
+            <a href="mailto:dradangsuy@gmail.com" class="contact-card">
+              <div class="contact-card-top">
+                <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+                <span class="contact-arrow">↗</span>
+              </div>
+              <div class="contact-card-body">
+                <span class="contact-name">Email</span>
+                <span class="copy-row">
+                  <span class="contact-handle">dradangsuy@gmail.com</span>
+                  <button type="button" class="copy-btn" data-copy="dradangsuy@gmail.com" aria-label="Copy email address">Copy</button>
+                </span>
+              </div>
+            </a>
+          </div>
+        </div>
+        <footer>
+          <div class="container footer-inner sys-label">
+            <span id="utc-time">2026-12-27 00:00:00 UTC</span>
+            <span>© 2026 swe3tie</span>
+          </div>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- Easter Egg: Floor Crack & Shatter -->
+  <div id="break-edge-glow" aria-hidden="true"></div>
+  <svg id="crack-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M500 1000 L488 940 L515 890 L476 835 L508 770 L465 710" stroke-width="2.6" />
+    <path d="M488 940 L420 915 L370 865 L310 830 L245 775" stroke-width="1.8" />
+    <path d="M515 890 L590 860 L645 815 L710 785 L775 730" stroke-width="1.8" />
+    <path d="M476 835 L405 795 L350 755" stroke-width="1.4" />
+    <path d="M508 770 L585 735 L645 685" stroke-width="1.4" />
+  </svg>
+  <canvas id="break-canvas" aria-hidden="true"></canvas>
+
+  <div id="easter-egg" aria-hidden="true">
+    <canvas id="egg-dust-canvas" aria-hidden="true"></canvas>
+    <div class="egg-inner">
+      <div class="egg-eyebrow">OUT OF BOUNDS · 0xB0770M</div>
+      <h2 class="egg-title">You broke the <em>page.</em></h2>
+      <p class="egg-copy">
+        I told you I make, bake and break software.<br />
+        Congrats — you scrolled right through the floor.
+      </p>
+      <div class="egg-chip">
+        <span>ACHIEVEMENT</span>
+        <span>·</span>
+        <strong>floor_breaker</strong>
+      </div>
+      <div class="egg-actions">
+        <button type="button" class="egg-btn" id="egg-back-btn">↑ Climb back up</button>
       </div>
     </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
 
-    <script>
-      const canvas = document.getElementById("bg");
-      const ctx = canvas.getContext("2d");
-      let stars = [];
-      let mouse = { x: null, y: null };
+  <!-- Right Page Indicator Rail -->
+  <nav class="page-rail" id="page-rail" aria-label="Section navigation">
+    <button type="button" class="rail-item is-active" data-section="0" aria-label="Go to Hero">
+      <span class="rail-label">01</span>
+      <span class="rail-bar" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="rail-item" data-section="1" aria-label="Go to Projects">
+      <span class="rail-label">02</span>
+      <span class="rail-bar" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="rail-item" data-section="2" aria-label="Go to About">
+      <span class="rail-label">03</span>
+      <span class="rail-bar" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="rail-item" data-section="3" aria-label="Go to Contact">
+      <span class="rail-label">04</span>
+      <span class="rail-bar" aria-hidden="true"></span>
+    </button>
+  </nav>
 
-      function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+  <!-- Command Palette (Ctrl/Cmd + K) -->
+  <div id="cmd-backdrop" aria-hidden="true">
+    <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="cmd-head">
+        <span class="cmd-prompt">&gt;</span>
+        <input type="text" id="cmd-input" placeholder="Type a command or search..." autocomplete="off" spellcheck="false" />
+        <span class="cmd-esc">ESC</span>
+      </div>
+      <div id="cmd-list" role="listbox"></div>
+      <div class="cmd-foot">
+        <span>↑↓ navigate · enter run</span>
+        <span>swe3tie</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Live Age Counter
+    const ageEl = document.getElementById('age-counter');
+    const birthTime = new Date('2012-10-05T00:00:00Z').getTime();
+    function updateAge() {
+      const years = (Date.now() - birthTime) / (1000 * 60 * 60 * 24 * 365.2425);
+      if (ageEl) ageEl.textContent = `${years.toFixed(8)} years old`;
+    }
+    updateAge();
+    setInterval(updateAge, 50);
+
+    // 2. UTC & Local Clock
+    const utcEl = document.getElementById('utc-time');
+    const localEl = document.getElementById('local-time');
+    function updateClock() {
+      const now = new Date();
+      const iso = now.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+      if (utcEl) utcEl.textContent = iso;
+      if (localEl) {
+        localEl.textContent = now.toLocaleTimeString('en-GB', {
+          timeZone: 'Asia/Ho_Chi_Minh',
+          hour12: false
+        });
       }
-      window.addEventListener("resize", resize);
-      resize();
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
 
-      // calculate number of stars based on screen area
-      const area = window.innerWidth * window.innerHeight;
-      let starCount = Math.floor(area / 10000); // 1 star per 20k pixels
-      starCount = Math.max(50, Math.min(300, starCount)); // clamp between 50–300
+    // 2b. Live SG City Server Status
+    (function fetchServerStatus() {
+      const dotEl = document.getElementById('sgcity-dot');
+      const textEl = document.getElementById('sgcity-status-text');
+      if (!dotEl || !textEl) return;
 
-      for (let i = 0; i < starCount; i++) {
-        stars.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          r: Math.random() * 1.5,
-          dx: (Math.random() - 0.5) * 0.5,
-          dy: (Math.random() - 0.5) * 0.5,
+      async function check() {
+        try {
+          const res = await fetch('https://api.mcsrvstat.us/3/mc.swe3tie.qzz.io');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data && data.online) {
+            dotEl.classList.remove('is-offline');
+            dotEl.classList.add('is-online');
+            const online = data.players?.online ?? 0;
+            const max = data.players?.max ?? '?';
+            textEl.textContent = `Live · ${online}/${max}`;
+          } else {
+            dotEl.classList.remove('is-online');
+            dotEl.classList.add('is-offline');
+            textEl.textContent = 'Offline';
+          }
+        } catch {
+          dotEl.classList.remove('is-online', 'is-offline');
+          textEl.textContent = 'Live';
+        }
+      }
+
+      check();
+      setInterval(check, 60000);
+    })();
+
+    // 2c. Scroll Cue visibility
+    const scrollCue = document.getElementById('scroll-cue');
+    function updateScrollCue() {
+      if (!scrollCue) return;
+      scrollCue.classList.toggle('is-hidden', window.scrollY > 80);
+    }
+    window.addEventListener('scroll', updateScrollCue, { passive: true });
+    updateScrollCue();
+
+    // 2d. Click-to-copy + Toast
+    (function initCopyToClipboard() {
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(value) {
+        if (!toastEl) return;
+        toastEl.innerHTML = `<span class="toast-tag">[ COPIED ]</span><span>${value}</span>`;
+        toastEl.classList.add('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2000);
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch {}
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      window.__copyText = copyText;
+      window.__showToast = showToast;
+
+      document.querySelectorAll('.copy-btn[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const val = btn.getAttribute('data-copy');
+          if (!val) return;
+          await copyText(val);
+          showToast(val);
+          const prev = btn.textContent;
+          btn.textContent = 'Done';
+          btn.classList.add('is-copied');
+          setTimeout(() => {
+            btn.textContent = prev;
+            btn.classList.remove('is-copied');
+          }, 1200);
+        });
+      });
+    })();
+
+    // 3. Scroll-linked Reveal with Pixelate filter (scrubbed continuously as you scroll/pull)
+    (function initScrollScrub() {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const sections = Array.from(document.querySelectorAll('main > section'));
+      const sectionItems = sections.map((sec) => Array.from(sec.querySelectorAll('.reveal')));
+      const defs = document.getElementById('pixelate-defs');
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      // Create one lightweight SVG pixelate filter per section
+      const filters = sections.map((_, sIdx) => {
+        if (!defs) return null;
+        const filter = document.createElementNS(SVG_NS, 'filter');
+        filter.setAttribute('id', `pixelate-${sIdx}`);
+        filter.setAttribute('x', '0');
+        filter.setAttribute('y', '0');
+
+        const flood = document.createElementNS(SVG_NS, 'feFlood');
+        flood.setAttribute('x', '2');
+        flood.setAttribute('y', '2');
+        flood.setAttribute('width', '1');
+        flood.setAttribute('height', '1');
+
+        const comp = document.createElementNS(SVG_NS, 'feComposite');
+        comp.setAttribute('width', '4');
+        comp.setAttribute('height', '4');
+
+        const tile = document.createElementNS(SVG_NS, 'feTile');
+        tile.setAttribute('result', 'a');
+
+        const compIn = document.createElementNS(SVG_NS, 'feComposite');
+        compIn.setAttribute('in', 'SourceGraphic');
+        compIn.setAttribute('in2', 'a');
+        compIn.setAttribute('operator', 'in');
+
+        const morph = document.createElementNS(SVG_NS, 'feMorphology');
+        morph.setAttribute('operator', 'dilate');
+        morph.setAttribute('radius', '2');
+
+        filter.append(flood, comp, tile, compIn, morph);
+        defs.appendChild(filter);
+        return { id: `pixelate-${sIdx}`, flood, comp, morph, lastSize: 0 };
+      });
+
+      function clamp(v, min, max) {
+        return Math.min(max, Math.max(min, v));
+      }
+
+      function smoothstep(t) {
+        return t * t * (3 - 2 * t);
+      }
+
+      function updateReveals() {
+        if (reduced) return;
+
+        const vh = window.innerHeight || 800;
+
+        sections.forEach((sec, sIdx) => {
+          const rect = sec.getBoundingClientRect();
+          const norm = rect.top / vh;
+          const dist = Math.abs(norm);
+          const dir = norm >= 0 ? 1 : -1;
+
+          // Update pixelate block size once per section
+          const secRaw = clamp(1 - dist / 0.95, 0, 1);
+          const secP = smoothstep(secRaw);
+          const blockSize = secP >= 0.96 ? 0 : Math.max(2, Math.round((1 - secP) * 14));
+          const f = filters[sIdx];
+          if (f && f.lastSize !== blockSize) {
+            f.lastSize = blockSize;
+            if (blockSize > 0) {
+              const half = Math.max(1, Math.floor(blockSize / 2));
+              f.flood.setAttribute('x', String(half));
+              f.flood.setAttribute('y', String(half));
+              f.comp.setAttribute('width', String(blockSize));
+              f.comp.setAttribute('height', String(blockSize));
+              f.morph.setAttribute('radius', String(half));
+            }
+          }
+
+          const filterValue = blockSize > 0 && f ? `url(#${f.id})` : 'none';
+
+          sectionItems[sIdx].forEach((el, i) => {
+            const stagger = Math.min(0.18, i * 0.05);
+            const raw = clamp(1 - (dist - stagger * 0.4) / (0.95 - stagger * 0.4), 0, 1);
+            const p = smoothstep(raw);
+
+            const opacity = p;
+            const shiftY = (1 - p) * (dir > 0 ? 110 : -72);
+            const scale = 0.8 + p * 0.2;
+
+            el.style.setProperty('--reveal-o', opacity.toFixed(3));
+            el.style.setProperty('--reveal-y', `${shiftY.toFixed(2)}px`);
+            el.style.setProperty('--reveal-s', scale.toFixed(4));
+            el.style.filter = filterValue;
+          });
         });
       }
 
-      window.addEventListener("mousemove", (e) => {
-        mouse.x = e.clientX;
-        mouse.y = e.clientY;
-      });
-      window.addEventListener("mouseout", () => {
-        mouse.x = null;
-        mouse.y = null;
+      window.__updateScrollReveals = updateReveals;
+      window.addEventListener('scroll', updateReveals, { passive: true });
+      window.addEventListener('resize', updateReveals, { passive: true });
+      updateReveals();
+    })();
+
+    // 4. Custom Cursor
+    const cursorDot = document.getElementById('cursor-dot');
+    const cursorRing = document.getElementById('cursor-ring');
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+
+    let mouseX = -9999, mouseY = -9999;
+    let ringX = -9999, ringY = -9999;
+    let cursorInitialized = false;
+
+    if (isFinePointer && cursorDot && cursorRing) {
+      window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        if (!cursorInitialized) {
+          ringX = mouseX;
+          ringY = mouseY;
+          cursorInitialized = true;
+          document.body.classList.add('cursor-visible');
+        }
+        cursorDot.style.left = `${mouseX}px`;
+        cursorDot.style.top = `${mouseY}px`;
       });
 
-      function draw() {
-        ctx.fillStyle = "#000";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      window.addEventListener('mouseleave', () => document.body.classList.remove('cursor-visible'));
+      window.addEventListener('mouseenter', () => {
+        if (cursorInitialized) document.body.classList.add('cursor-visible');
+      });
+      let ringW = 24, ringH = 24;
+      let ringRot = 0, rotVel = 0;
+      let cardX = 0, cardY = 0;
+      let lastMX = -9999, lastMY = -9999;
+      let activeCard = null;
+      let isHovering = false;
+      let isDown = false;
 
-        ctx.strokeStyle = "rgba(255,255,255,0.2)";
+      window.addEventListener('mousedown', () => {
+        isDown = true;
+        document.body.classList.add('cursor-down');
+      });
+      window.addEventListener('mouseup', () => {
+        isDown = false;
+        document.body.classList.remove('cursor-down');
+      });
+
+      const cardSelector = '.eco-card, .contact-card, .stack-item, .btn, .egg-btn, .copy-btn';
+
+      function setActiveCard(el) {
+        if (activeCard && activeCard !== el) {
+          activeCard.style.transform = '';
+          activeCard.style.borderColor = '';
+        }
+        activeCard = el;
+        cardX = 0;
+        cardY = 0;
+        if (el) {
+          el.style.borderColor = 'transparent';
+          document.body.classList.add('cursor-card');
+        } else {
+          document.body.classList.remove('cursor-card');
+        }
+      }
+
+      document.querySelectorAll('a, button, .eco-card, .contact-card, .stack-item').forEach((el) => {
+        const isCard = el.matches(cardSelector);
+        el.addEventListener('mouseenter', () => {
+          isHovering = true;
+          document.body.classList.add('cursor-hover');
+          if (isCard) setActiveCard(el);
+        });
+        el.addEventListener('mouseleave', (e) => {
+          if (isCard) {
+            el.style.transform = '';
+            el.style.borderColor = '';
+            if (activeCard === el) {
+              // If moving from a nested button (.copy-btn) back onto its parent card, re-snap to parent card
+              const rel = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(cardSelector) : null;
+              if (rel) {
+                setActiveCard(rel);
+                isHovering = true;
+                document.body.classList.add('cursor-hover');
+                return;
+              }
+              setActiveCard(null);
+            }
+          }
+          isHovering = false;
+          document.body.classList.remove('cursor-hover');
+        });
+      });
+
+      function animateCursor() {
+        if (cursorInitialized) {
+          const mvx = lastMX === -9999 ? 0 : mouseX - lastMX;
+          const mvy = lastMY === -9999 ? 0 : mouseY - lastMY;
+          lastMX = mouseX;
+          lastMY = mouseY;
+
+          let targetX = mouseX;
+          let targetY = mouseY;
+          let targetW = isDown ? 18 : (isHovering ? 40 : 24);
+          let targetH = targetW;
+          let targetRot = 0;
+          let targetCardX = 0;
+          let targetCardY = 0;
+
+          if (activeCard) {
+            const rect = activeCard.getBoundingClientRect();
+            const natW = activeCard.offsetWidth;
+            const natH = activeCard.offsetHeight;
+            // Subtract previously applied translation so there is zero feedback drift
+            const baseCX = rect.left + rect.width / 2 - cardX;
+            const baseCY = rect.top + rect.height / 2 - cardY;
+            const nx = natW ? Math.max(-1, Math.min(1, (mouseX - baseCX) / (natW / 2))) : 0;
+            const ny = natH ? Math.max(-1, Math.min(1, (mouseY - baseCY) / (natH / 2))) : 0;
+
+            targetCardX = nx * 2.5 + mvx * 0.08;
+            targetCardY = ny * 2.5 + mvy * 0.08;
+            targetRot = Math.max(-1.1, Math.min(1.1, mvx * 0.05 + nx * ny * 0.45));
+
+            cardX += (targetCardX - cardX) * 0.2;
+            cardY += (targetCardY - cardY) * 0.2;
+
+            targetX = baseCX + cardX;
+            targetY = baseCY + cardY;
+            targetW = natW;
+            targetH = natH;
+          }
+
+          // Subtle damped spring rotation for gentle wiggle
+          rotVel += (targetRot - ringRot) * 0.22;
+          rotVel *= 0.62;
+          ringRot += rotVel;
+
+          if (activeCard) {
+            activeCard.style.transform = `translate3d(${cardX.toFixed(2)}px, ${cardY.toFixed(2)}px, 0) rotate(${ringRot.toFixed(2)}deg)`;
+          }
+
+          const lerpPos = activeCard ? 0.34 : 0.18;
+          const lerpSize = activeCard ? 0.28 : 0.24;
+          ringX += (targetX - ringX) * lerpPos;
+          ringY += (targetY - ringY) * lerpPos;
+          ringW += (targetW - ringW) * lerpSize;
+          ringH += (targetH - ringH) * lerpSize;
+
+          cursorRing.style.left = `${ringX.toFixed(2)}px`;
+          cursorRing.style.top = `${ringY.toFixed(2)}px`;
+          cursorRing.style.width = `${ringW.toFixed(2)}px`;
+          cursorRing.style.height = `${ringH.toFixed(2)}px`;
+          cursorRing.style.transform = `translate(-50%, -50%) rotate(${ringRot.toFixed(2)}deg)`;
+        }
+        requestAnimationFrame(animateCursor);
+      }
+      animateCursor();
+    }
+
+    // 4b. Cursor-masked glow on "swe3tie"
+    document.querySelectorAll('.glow-word').forEach((el) => {
+      el.addEventListener('mouseenter', () => el.classList.add('is-glowing'));
+      el.addEventListener('mouseleave', () => el.classList.remove('is-glowing'));
+      el.addEventListener('mousemove', (e) => {
+        const rect = el.getBoundingClientRect();
+        // Match the ::after inset expansion (-0.06em -0.12em)
+        const fs = parseFloat(getComputedStyle(el).fontSize) || 64;
+        const x = e.clientX - rect.left + fs * 0.12;
+        const y = e.clientY - rect.top + fs * 0.06;
+        el.style.setProperty('--gx', `${x}px`);
+        el.style.setProperty('--gy', `${y}px`);
+      });
+    });
+
+    // 5. Background Canvas: Mạng lưới crosshair nodes + tia quét + vòng sóng Radar (giống 404.html) + parallax
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let nodes = [];
+    let rings = [];
+    const mouse = { x: -9999, y: -9999 };
+    let scanY = 0;
+    let parallaxY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+    window.addEventListener('mouseleave', () => {
+      mouse.x = -9999;
+      mouse.y = -9999;
+    });
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      nodes = [];
+      const count = Math.min(48, Math.max(24, Math.floor(canvas.width / 32)));
+      for (let i = 0; i < count; i++) {
+        nodes.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 0.9,
+          vy: (Math.random() - 0.5) * 0.9,
+          size: 3 + Math.random() * 4,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.025 + Math.random() * 0.03,
+          depth: 0.4 + Math.random() * 0.8
+        });
+      }
+      const maxR = Math.max(canvas.width, canvas.height) * 0.45;
+      rings = [
+        { r: 0, maxR },
+        { r: maxR * 0.33, maxR },
+        { r: maxR * 0.66, maxR }
+      ];
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isLight = document.body.classList.contains('light-mode');
+      const rgb = isLight ? '9, 9, 11' : '244, 244, 245';
+
+      // Tia quét ngang
+      scanY = (scanY + 1.2) % canvas.height;
+      const scanGrad = ctx.createLinearGradient(0, scanY - 90, 0, scanY);
+      scanGrad.addColorStop(0, `rgba(${rgb}, 0)`);
+      scanGrad.addColorStop(1, `rgba(${rgb}, ${isLight ? 0.06 : 0.09})`);
+      ctx.fillStyle = scanGrad;
+      ctx.fillRect(0, scanY - 90, canvas.width, 90);
+
+      // Vòng sóng radar lan tỏa bên phải
+      const cx = canvas.width * 0.78;
+      const cy = canvas.height * 0.5;
+      rings.forEach((ring) => {
+        ring.r += 0.9;
+        if (ring.r > ring.maxR) ring.r = 0;
+        const alpha = (1 - ring.r / ring.maxR) * (isLight ? 0.16 : 0.22);
+        ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([6, 8]);
         ctx.beginPath();
-        for (let i = 0; i < stars.length; i++) {
-          let s = stars[i];
-          ctx.moveTo(s.x, s.y);
-          for (let j = i + 1; j < stars.length; j++) {
-            let s2 = stars[j];
-            let dx = s.x - s2.x;
-            let dy = s.y - s2.y;
-            let dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < 100) {
-              ctx.moveTo(s.x, s.y);
-              ctx.lineTo(s2.x, s2.y);
-            }
-          }
-
-          // connect star to mouse if close
-          if (mouse.x !== null && mouse.y !== null) {
-            let dxm = s.x - mouse.x;
-            let dym = s.y - mouse.y;
-            let distm = Math.sqrt(dxm * dxm + dym * dym);
-            if (distm < 150) {
-              ctx.moveTo(s.x, s.y);
-              ctx.lineTo(mouse.x, mouse.y);
-            }
-          }
-        }
+        ctx.arc(cx, cy, ring.r, 0, Math.PI * 2);
         ctx.stroke();
+      });
+      ctx.setLineDash([]);
 
-        for (let s of stars) {
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#fff";
-          ctx.fill();
+      // Ambient scroll parallax
+      const targetParallax = window.scrollY * 0.14;
+      parallaxY += (targetParallax - parallaxY) * 0.08;
+      const h = canvas.height || 1;
 
-          s.x += s.dx;
-          s.y += s.dy;
-
-          if (s.x < 0) s.x = canvas.width;
-          if (s.x > canvas.width) s.x = 0;
-          if (s.y < 0) s.y = canvas.height;
-          if (s.y > canvas.height) s.y = 0;
-        }
-
-        requestAnimationFrame(draw);
+      const positions = new Array(nodes.length);
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        a.x += a.vx;
+        a.y += a.vy;
+        a.phase += a.speed;
+        if (a.x < 0 || a.x > canvas.width) a.vx *= -1;
+        if (a.y < 0 || a.y > h) a.vy *= -1;
+        let py = (a.y - parallaxY * a.depth) % h;
+        if (py < 0) py += h;
+        positions[i] = { x: a.x, y: py };
       }
-      draw();
-      const text = `Welcome to my little corner on the internet.
-I make, bake and break software (and sometimes hardware) for the most random projects :p.`;
-      const typewriterEl = document.getElementById("typewriter");
-      let idx = 0;
 
-      function type() {
-        if (idx < text.length) {
-          let char = text[idx];
-          if (char === "\n") {
-            typewriterEl.innerHTML += "<br>";
-          } else {
-            typewriterEl.innerHTML += char;
+      // Nodes crosshair (+) & đường nối
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        const pa = positions[i];
+
+        for (let j = i + 1; j < nodes.length; j++) {
+          const pb = positions[j];
+          const dist = Math.hypot(pa.x - pb.x, pa.y - pb.y);
+          if (dist < 160) {
+            const alpha = (1 - dist / 160) * (isLight ? 0.16 : 0.22);
+            ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pa.x, pa.y);
+            ctx.lineTo(pb.x, pb.y);
+            ctx.stroke();
           }
-          idx++;
-          setTimeout(type, 50); // typing speed
+        }
+
+        const mDist = Math.hypot(pa.x - mouse.x, pa.y - mouse.y);
+        if (mDist < 190) {
+          const mAlpha = (1 - mDist / 190) * (isLight ? 0.28 : 0.35);
+          ctx.strokeStyle = `rgba(${rgb}, ${mAlpha.toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pa.x, pa.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.stroke();
+        }
+
+        const nodeAlpha = 0.2 + (Math.sin(a.phase) + 1) * (isLight ? 0.16 : 0.22);
+        ctx.strokeStyle = `rgba(${rgb}, ${nodeAlpha.toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pa.x - a.size, pa.y);
+        ctx.lineTo(pa.x + a.size, pa.y);
+        ctx.moveTo(pa.x, pa.y - a.size);
+        ctx.lineTo(pa.x, pa.y + a.size);
+        ctx.stroke();
+      }
+      requestAnimationFrame(draw);
+    }
+
+    // 6. Magnetic Elastic Section Scroll (pull with resistance, then snap or commit)
+    (function initSmoothSnap() {
+      const sections = Array.from(document.querySelectorAll('main > section'));
+      if (sections.length < 2) return;
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const COMMIT_PULL = 260;       // requires deliberate pull (~2-3 wheel ticks); 1 tick springs back
+      const RESISTANCE = 220;        // balanced rubber-band curve for wider pull range
+      const RELEASE_DELAY = 90;      // ms after input stops before spring snaps back or commits
+      const ANIM_DURATION = 520;     // smooth snap transition duration (ms)
+      const INERTIA_COOLDOWN = 200;  // ignore trailing inertia after committing a section
+
+      let rafId = null;
+      let springRafId = null;
+      let releaseTimer = null;
+      let isAnimating = false;
+      let lockUntil = 0;
+
+      let rawPull = 0;
+      let targetOffset = 0;
+      let displayOffset = 0;
+      let touchStartY = null;
+      let currentIndex = getNearestIndex(window.scrollY);
+
+      function getSectionTops() {
+        return sections.map((el) => Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY)));
+      }
+
+      function getNearestIndex(y) {
+        const tops = getSectionTops();
+        let best = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < tops.length; i++) {
+          const dist = Math.abs(y - tops[i]);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = i;
+          }
+        }
+        return best;
+      }
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function getElasticOffset(pull) {
+        const vh = window.innerHeight || 800;
+        const dir = pull >= 0 ? 1 : -1;
+        const canMove = (dir > 0 && currentIndex < sections.length - 1) || (dir < 0 && currentIndex > 0);
+        if (!canMove) return 0; // clamped cleanly at page boundaries
+        const maxPull = vh * 0.34; // allow peeking up to 34% with clear spring resistance
+        return dir * maxPull * (1 - Math.exp(-Math.abs(pull) / RESISTANCE));
+      }
+
+      function startSpringLoop() {
+        if (springRafId !== null || isAnimating) return;
+
+        function tick() {
+          if (isAnimating) {
+            springRafId = null;
+            return;
+          }
+          const tops = getSectionTops();
+          const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          const baseY = Math.min(Math.max(0, tops[currentIndex]), maxScroll);
+
+          displayOffset += (targetOffset - displayOffset) * 0.24;
+          if (Math.abs(targetOffset - displayOffset) < 0.35) {
+            displayOffset = targetOffset;
+          }
+
+          window.scrollTo(0, Math.min(Math.max(0, baseY + displayOffset), maxScroll));
+          if (window.__updateScrollReveals) window.__updateScrollReveals();
+
+          if (Math.abs(targetOffset - displayOffset) >= 0.35) {
+            springRafId = requestAnimationFrame(tick);
+          } else {
+            springRafId = null;
+          }
+        }
+
+        springRafId = requestAnimationFrame(tick);
+      }
+
+      function stopSpringLoop() {
+        if (springRafId !== null) {
+          cancelAnimationFrame(springRafId);
+          springRafId = null;
         }
       }
 
-      type();
-      function calculateAge(birthday) {
-        const now = new Date();
-        const diff = now - birthday;
-        const years = diff / (1000 * 60 * 60 * 24 * 365.2425);
-        return years.toFixed(8);
+      function goToSection(index, instant) {
+        clearTimeout(releaseTimer);
+        stopSpringLoop();
+
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+
+        const clampedIndex = Math.max(0, Math.min(sections.length - 1, index));
+        const tops = getSectionTops();
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const targetY = Math.min(Math.max(0, tops[clampedIndex]), maxScroll);
+
+        currentIndex = clampedIndex;
+        rawPull = 0;
+        targetOffset = 0;
+        displayOffset = 0;
+
+        const startY = window.scrollY;
+        const delta = targetY - startY;
+
+        if (instant || prefersReducedMotion || Math.abs(delta) < 1) {
+          window.scrollTo(0, targetY);
+          isAnimating = false;
+          lockUntil = performance.now() + INERTIA_COOLDOWN;
+          return;
+        }
+
+        isAnimating = true;
+        const ratio = Math.min(1, Math.abs(delta) / (window.innerHeight || 800));
+        const duration = 300 + ratio * (ANIM_DURATION - 300); // crisp snap-back, silky full transition
+        const startTime = performance.now();
+
+        function step(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / duration);
+          window.scrollTo(0, startY + delta * easeOutCubic(progress));
+          if (window.__updateScrollReveals) window.__updateScrollReveals();
+
+          if (progress < 1) {
+            rafId = requestAnimationFrame(step);
+          } else {
+            rafId = null;
+            isAnimating = false;
+            lockUntil = performance.now() + INERTIA_COOLDOWN;
+          }
+        }
+
+        rafId = requestAnimationFrame(step);
       }
 
-      function updateAge() {
-        const bday = new Date(2012, 9, 5); // Tháng 9 vì JS đếm từ 0
-        document.getElementById("age").textContent = calculateAge(bday);
-        requestAnimationFrame(updateAge);
+      function springBack() {
+        clearTimeout(releaseTimer);
+        rawPull = 0;
+        targetOffset = 0;
+        startSpringLoop();
       }
 
-      updateAge();
-    </script>
-  </body>
+      function scheduleRelease() {
+        clearTimeout(releaseTimer);
+        releaseTimer = setTimeout(() => {
+          if (isAnimating) return;
+          const pull = rawPull;
+          if (Math.abs(pull) >= COMMIT_PULL) {
+            const dir = pull > 0 ? 1 : -1;
+            const nextIndex = currentIndex + dir;
+            if (nextIndex >= 0 && nextIndex < sections.length) {
+              goToSection(nextIndex);
+              return;
+            }
+          }
+          // Not pulled far enough -> spring smoothly back WITHOUT locking input
+          springBack();
+        }, RELEASE_DELAY);
+      }
+
+      // --- Bottom Floor Break Easter Egg ---
+      const shellEl = document.querySelector('.shell');
+      const crackOverlay = document.getElementById('crack-overlay');
+      const crackPaths = crackOverlay ? Array.from(crackOverlay.querySelectorAll('path')) : [];
+      const edgeGlow = document.getElementById('break-edge-glow');
+      const breakCanvas = document.getElementById('break-canvas');
+      const breakCtx = breakCanvas ? breakCanvas.getContext('2d') : null;
+      const eggEl = document.getElementById('easter-egg');
+      const eggBackBtn = document.getElementById('egg-back-btn');
+      const dustCanvas = document.getElementById('egg-dust-canvas');
+      const dustCtx = dustCanvas ? dustCanvas.getContext('2d') : null;
+      let dustRaf = null;
+      let dustParticles = [];
+
+      function sizeDustCanvas() {
+        if (!dustCanvas) return;
+        dustCanvas.width = window.innerWidth;
+        dustCanvas.height = window.innerHeight;
+      }
+
+      function initDust() {
+        if (!dustCanvas) return;
+        sizeDustCanvas();
+        const w = dustCanvas.width;
+        const h = dustCanvas.height;
+        const count = Math.min(70, Math.max(36, Math.floor((w * h) / 22000)));
+        dustParticles = [];
+        for (let i = 0; i < count; i++) {
+          dustParticles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: -(0.22 + Math.random() * 0.55),
+            size: 1.4 + Math.random() * 3.2,
+            alpha: 0.08 + Math.random() * 0.22,
+            phase: Math.random() * Math.PI * 2,
+            sway: 0.008 + Math.random() * 0.016,
+            isSquare: Math.random() > 0.45
+          });
+        }
+      }
+
+      function startDust() {
+        if (!dustCanvas || !dustCtx) return;
+        initDust();
+        if (dustRaf !== null) cancelAnimationFrame(dustRaf);
+
+        function tick() {
+          if (!eggOpen) {
+            dustCtx.clearRect(0, 0, dustCanvas.width, dustCanvas.height);
+            dustRaf = null;
+            return;
+          }
+          const w = dustCanvas.width;
+          const h = dustCanvas.height;
+          dustCtx.clearRect(0, 0, w, h);
+
+          for (let i = 0; i < dustParticles.length; i++) {
+            const p = dustParticles[i];
+            p.phase += p.sway;
+            p.x += p.vx + Math.sin(p.phase) * 0.25;
+            p.y += p.vy;
+
+            // Gentle cursor drift inside the white page
+            const dx = p.x - mouse.x;
+            const dy = p.y - mouse.y;
+            const d = Math.hypot(dx, dy);
+            if (d > 0 && d < 120) {
+              const force = (1 - d / 120) * 0.9;
+              p.x += (dx / d) * force;
+              p.y += (dy / d) * force;
+            }
+
+            if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+            if (p.x < -12) p.x = w + 12;
+            if (p.x > w + 12) p.x = -12;
+
+            const twinkle = 0.65 + (Math.sin(p.phase * 1.4) + 1) * 0.175;
+            dustCtx.fillStyle = `rgba(7, 7, 9, ${(p.alpha * twinkle).toFixed(3)})`;
+            if (p.isSquare) {
+              dustCtx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+            } else {
+              dustCtx.beginPath();
+              dustCtx.arc(p.x, p.y, p.size * 0.55, 0, Math.PI * 2);
+              dustCtx.fill();
+            }
+          }
+
+          dustRaf = requestAnimationFrame(tick);
+        }
+        dustRaf = requestAnimationFrame(tick);
+      }
+
+      function stopDust() {
+        if (dustRaf !== null) {
+          cancelAnimationFrame(dustRaf);
+          dustRaf = null;
+        }
+        if (dustCtx && dustCanvas) {
+          dustCtx.clearRect(0, 0, dustCanvas.width, dustCanvas.height);
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        if (eggOpen) sizeDustCanvas();
+      });
+
+      crackPaths.forEach((p) => {
+        const len = p.getTotalLength();
+        p.style.strokeDasharray = `${len}`;
+        p.style.strokeDashoffset = `${len}`;
+      });
+
+      const BREAK_THRESHOLD = 2800; // requires sustained heavy scrolling to shatter
+      const CRACK_START_RATIO = 0.25; // dead-zone so light/single scrolls never show cracks
+      let breakPower = 0;
+      let eggOpen = false;
+      let breakDecayRaf = null;
+      let shardRaf = null;
+      let shards = [];
+
+      function sizeBreakCanvas() {
+        if (!breakCanvas) return;
+        breakCanvas.width = window.innerWidth;
+        breakCanvas.height = window.innerHeight;
+      }
+      sizeBreakCanvas();
+      window.addEventListener('resize', sizeBreakCanvas);
+
+      function renderBreakTension() {
+        const rawT = Math.min(1, breakPower / BREAK_THRESHOLD);
+        const t = Math.max(0, (rawT - CRACK_START_RATIO) / (1 - CRACK_START_RATIO));
+        if (crackOverlay) {
+          crackOverlay.classList.toggle('is-visible', t > 0.01);
+          crackPaths.forEach((p, idx) => {
+            const len = p.getTotalLength();
+            const start = idx * 0.08;
+            const localT = Math.max(0, Math.min(1, (t - start) / (1 - start)));
+            p.style.strokeDashoffset = `${len * (1 - localT)}`;
+          });
+        }
+        if (edgeGlow) {
+          edgeGlow.style.height = `${(t * t * 34).toFixed(1)}px`;
+        }
+        if (shellEl) {
+          if (t > 0.01 && !eggOpen) {
+            const shake = t * t * 10;
+            const rx = (Math.random() - 0.5) * 2 * shake;
+            const ry = -t * 16 + (Math.random() - 0.5) * 2 * shake;
+            shellEl.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+          } else {
+            shellEl.style.transform = '';
+          }
+        }
+      }
+
+      function startBreakDecay() {
+        if (breakDecayRaf !== null) return;
+        function tick() {
+          if (eggOpen) {
+            breakDecayRaf = null;
+            return;
+          }
+          breakPower = Math.max(0, breakPower - 28);
+          renderBreakTension();
+          if (breakPower > 0) {
+            breakDecayRaf = requestAnimationFrame(tick);
+          } else {
+            breakDecayRaf = null;
+            if (shellEl) shellEl.style.transform = '';
+          }
+        }
+        breakDecayRaf = requestAnimationFrame(tick);
+      }
+
+      function spawnShards() {
+        if (!breakCanvas || !breakCtx) return;
+        sizeBreakCanvas();
+        const w = breakCanvas.width;
+        const h = breakCanvas.height;
+        const colors = ['#070709', '#15151a', '#27272a', '#52525b', '#a1a1aa', '#f4f4f5'];
+        shards = [];
+        const emitStart = performance.now();
+        const emitDuration = 540; // follows the rising #easter-egg page animation
+
+        function emitAtSeam(count, seamY, spreadX) {
+          for (let i = 0; i < count; i++) {
+            const size = 8 + Math.random() * 20;
+            shards.push({
+              x: w * 0.5 + (Math.random() - 0.5) * w * spreadX,
+              y: seamY + (Math.random() - 0.5) * 32,
+              vx: (Math.random() - 0.5) * 20,
+              vy: -(8 + Math.random() * 16),
+              w: size,
+              h: size * (0.7 + Math.random() * 0.7),
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.3,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              alpha: 1,
+              gravity: 0.45 + Math.random() * 0.35
+            });
+          }
+        }
+
+        // Initial crack burst right along the bottom edge
+        emitAtSeam(24, h - 18, 0.7);
+
+        if (shardRaf !== null) cancelAnimationFrame(shardRaf);
+        function animateShards(now) {
+          const elapsed = now - emitStart;
+          if (elapsed <= emitDuration) {
+            const seamY = eggEl ? eggEl.getBoundingClientRect().top : h * (1 - elapsed / emitDuration);
+            // Burst more shards right along the rising white/dark seam up to the top
+            if (seamY > -20 && seamY < h + 20) {
+              emitAtSeam(4, seamY, 0.92);
+            }
+          }
+
+          breakCtx.clearRect(0, 0, w, h);
+          let alive = 0;
+          for (let i = 0; i < shards.length; i++) {
+            const s = shards[i];
+            s.x += s.vx;
+            s.y += s.vy;
+            s.vy += s.gravity;
+            s.rot += s.vrot;
+            s.alpha -= 0.011;
+            if (s.alpha <= 0 || s.y > h + 140) continue;
+            alive++;
+            breakCtx.save();
+            breakCtx.globalAlpha = Math.max(0, s.alpha);
+            breakCtx.translate(s.x, s.y);
+            breakCtx.rotate(s.rot);
+            breakCtx.fillStyle = s.color;
+            breakCtx.fillRect(-s.w / 2, -s.h / 2, s.w, s.h);
+            breakCtx.restore();
+          }
+          if (alive > 0 || elapsed <= emitDuration) {
+            shardRaf = requestAnimationFrame(animateShards);
+          } else {
+            breakCtx.clearRect(0, 0, w, h);
+            shardRaf = null;
+          }
+        }
+        shardRaf = requestAnimationFrame(animateShards);
+      }
+
+      function triggerPageBreak() {
+        if (eggOpen) return;
+        eggOpen = true;
+        breakPower = 0;
+        rawPull = 0;
+        targetOffset = 0;
+        if (breakDecayRaf !== null) {
+          cancelAnimationFrame(breakDecayRaf);
+          breakDecayRaf = null;
+        }
+        renderBreakTension();
+        spawnShards();
+        document.body.classList.add('egg-open');
+        if (eggEl) {
+          eggEl.classList.add('is-open');
+          eggEl.setAttribute('aria-hidden', 'false');
+        }
+        startDust();
+        lockUntil = performance.now() + 450;
+      }
+
+      function closeEasterEgg() {
+        if (!eggOpen) return;
+        eggOpen = false;
+        breakPower = 0;
+        rawPull = 0;
+        targetOffset = 0;
+        displayOffset = 0;
+        document.body.classList.remove('egg-open');
+        stopDust();
+        if (eggEl) {
+          eggEl.classList.remove('is-open');
+          eggEl.setAttribute('aria-hidden', 'true');
+        }
+        renderBreakTension();
+        goToSection(0, true);
+        if (window.__updateScrollReveals) window.__updateScrollReveals();
+        lockUntil = performance.now() + 350;
+      }
+
+      if (eggBackBtn) {
+        eggBackBtn.addEventListener('click', closeEasterEgg);
+      }
+
+      window.__goToSection = goToSection;
+      window.__triggerPageBreak = triggerPageBreak;
+      window.__closeEasterEgg = closeEasterEgg;
+
+      window.addEventListener('wheel', (e) => {
+        if (window.__paletteOpen) return;
+        if (e.ctrlKey) return; // allow pinch-zoom
+        e.preventDefault();
+
+        const now = performance.now();
+        if (isAnimating || now < lockUntil) return;
+
+        // If inside the white easter egg, scrolling up climbs back
+        if (eggOpen) {
+          if (e.deltaY < -35) closeEasterEgg();
+          return;
+        }
+
+        // At the very bottom section, pushing down builds crack tension -> shatters page!
+        if (currentIndex === sections.length - 1 && e.deltaY > 0) {
+          if (breakDecayRaf !== null) {
+            cancelAnimationFrame(breakDecayRaf);
+            breakDecayRaf = null;
+          }
+          breakPower = Math.min(BREAK_THRESHOLD + 120, breakPower + e.deltaY);
+          renderBreakTension();
+          if (breakPower >= BREAK_THRESHOLD) {
+            triggerPageBreak();
+          } else {
+            clearTimeout(releaseTimer);
+            releaseTimer = setTimeout(startBreakDecay, 140);
+          }
+          return;
+        } else if (breakPower > 0 && e.deltaY < 0) {
+          breakPower = Math.max(0, breakPower + e.deltaY);
+          renderBreakTension();
+          if (breakPower === 0) return;
+        }
+
+        // Accumulate pull so it feels springy: light pull snaps back, strong pull commits on release
+        rawPull = Math.max(-600, Math.min(600, rawPull + e.deltaY));
+        targetOffset = getElasticOffset(rawPull);
+        startSpringLoop();
+        scheduleRelease();
+      }, { passive: false });
+
+      window.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartY = e.touches[0].clientY;
+        clearTimeout(releaseTimer);
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (touchStartY === null || e.touches.length !== 1) return;
+        if (isAnimating) return;
+        e.preventDefault();
+
+        rawPull = Math.max(-600, Math.min(600, touchStartY - e.touches[0].clientY));
+        targetOffset = getElasticOffset(rawPull);
+        startSpringLoop();
+      }, { passive: false });
+
+      window.addEventListener('touchend', () => {
+        if (touchStartY === null) return;
+        touchStartY = null;
+        if (isAnimating) return;
+
+        if (Math.abs(rawPull) >= COMMIT_PULL * 0.65) {
+          const dir = rawPull > 0 ? 1 : -1;
+          const nextIndex = currentIndex + dir;
+          if (nextIndex >= 0 && nextIndex < sections.length) {
+            goToSection(nextIndex);
+          } else {
+            springBack();
+          }
+        } else {
+          springBack();
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchcancel', () => {
+        touchStartY = null;
+        if (!isAnimating) springBack();
+      }, { passive: true });
+
+      window.addEventListener('keydown', (e) => {
+        if (window.__paletteOpen) return;
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (e.code === 'ArrowDown' || e.code === 'PageDown' || (e.code === 'Space' && !e.shiftKey)) {
+          e.preventDefault();
+          if (!isAnimating) goToSection(currentIndex + 1);
+        } else if (e.code === 'ArrowUp' || e.code === 'PageUp' || (e.code === 'Space' && e.shiftKey)) {
+          e.preventDefault();
+          if (!isAnimating) goToSection(currentIndex - 1);
+        } else if (e.code === 'Home') {
+          e.preventDefault();
+          goToSection(0);
+        } else if (e.code === 'End') {
+          e.preventDefault();
+          goToSection(sections.length - 1);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        goToSection(currentIndex, true);
+      });
+
+      // Smooth anchor navigation
+      document.querySelectorAll('a[href^="#"]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          const href = link.getAttribute('href');
+          if (!href || href === '#') return;
+          const target = document.querySelector(href);
+          if (!target) return;
+          e.preventDefault();
+          const idx = sections.indexOf(target);
+          if (idx !== -1) {
+            goToSection(idx);
+          } else {
+            const top = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY));
+            window.scrollTo({ top, behavior: 'smooth' });
+          }
+          if (history.pushState) history.pushState(null, '', href);
+        });
+      });
+    })();
+
+    window.addEventListener('resize', resize);
+    resize();
+    draw();
+
+    // 7. Command Palette (Ctrl/Cmd + K)
+    (function initCommandPalette() {
+      const backdrop = document.getElementById('cmd-backdrop');
+      const input = document.getElementById('cmd-input');
+      const listEl = document.getElementById('cmd-list');
+      const openBtn = document.getElementById('cmd-open-btn');
+      if (!backdrop || !input || !listEl) return;
+
+      const commands = [
+        { group: 'Nav', label: 'Go to Top', hint: 'Hero', keywords: 'home top hero', run: () => { if (window.__closeEasterEgg) window.__closeEasterEgg(); if (window.__goToSection) window.__goToSection(0); } },
+        { group: 'Nav', label: 'Go to Projects', hint: '#projects', keywords: 'projects sgcity sealcore', run: () => { if (window.__closeEasterEgg) window.__closeEasterEgg(); if (window.__goToSection) window.__goToSection(1); } },
+        { group: 'Nav', label: 'Go to About', hint: '#about', keywords: 'about now stack', run: () => { if (window.__closeEasterEgg) window.__closeEasterEgg(); if (window.__goToSection) window.__goToSection(2); } },
+        { group: 'Nav', label: 'Go to Contact', hint: '#contact', keywords: 'contact social links', run: () => { if (window.__closeEasterEgg) window.__closeEasterEgg(); if (window.__goToSection) window.__goToSection(3); } },
+
+        { group: 'Copy', label: 'Copy Server IP', hint: 'mc.swe3tie.qzz.io', keywords: 'ip minecraft server sgcity copy', run: async () => { if (window.__copyText) await window.__copyText('mc.swe3tie.qzz.io'); if (window.__showToast) window.__showToast('mc.swe3tie.qzz.io'); } },
+        { group: 'Copy', label: 'Copy Discord', hint: 'swxtie.', keywords: 'discord username copy', run: async () => { if (window.__copyText) await window.__copyText('swxtie.'); if (window.__showToast) window.__showToast('swxtie.'); } },
+        { group: 'Copy', label: 'Copy Email', hint: 'dradangsuy@gmail.com', keywords: 'email mail gmail copy', run: async () => { if (window.__copyText) await window.__copyText('dradangsuy@gmail.com'); if (window.__showToast) window.__showToast('dradangsuy@gmail.com'); } },
+
+        { group: 'Link', label: 'Open SG City', hint: 'sgcity.swe3tie.qzz.io', keywords: 'sgcity web server', run: () => window.open('https://sgcity.swe3tie.qzz.io', '_blank', 'noreferrer') },
+        { group: 'Link', label: 'Open SealCore', hint: 'SEAL-frontier/SealCore', keywords: 'sealcore plugin github', run: () => window.open('https://github.com/SEAL-frontier/SealCore', '_blank', 'noreferrer') },
+        { group: 'Link', label: 'Open GitHub', hint: 'swe3tie', keywords: 'github code profile', run: () => window.open('https://github.com/swe3tie', '_blank', 'noreferrer') },
+        { group: 'Link', label: 'Open Discord Server', hint: 'discord.gg/yvC4smWyng', keywords: 'discord server invite', run: () => window.open('https://discord.gg/yvC4smWyng', '_blank', 'noreferrer') },
+        { group: 'Link', label: 'Open Facebook', hint: 'swxtie', keywords: 'facebook fb', run: () => window.open('https://facebook.com/swxtie', '_blank', 'noreferrer') },
+        { group: 'Link', label: 'Open Instagram', hint: 'ig.sw_', keywords: 'instagram ig', run: () => window.open('https://instagram.com/ig.sw_', '_blank', 'noreferrer') },
+        { group: 'Link', label: 'Open TikTok', hint: '.5th10._', keywords: 'tiktok', run: () => window.open('https://www.tiktok.com/@.5th10._', '_blank', 'noreferrer') }
+      ];
+
+      const secretBreakCommand = {
+        group: '???',
+        label: 'break',
+        hint: 'Shatter the floor',
+        run: () => { if (window.__triggerPageBreak) window.__triggerPageBreak(); }
+      };
+
+      let filtered = commands.slice();
+      let activeIdx = 0;
+
+      function render() {
+        const q = input.value.trim().toLowerCase();
+        if (q === 'break') {
+          filtered = [secretBreakCommand];
+        } else {
+          filtered = q
+            ? commands.filter((c) => `${c.group} ${c.label} ${c.hint} ${c.keywords}`.toLowerCase().includes(q))
+            : commands.slice();
+        }
+
+        if (activeIdx >= filtered.length) activeIdx = Math.max(0, filtered.length - 1);
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="cmd-empty">No matching command.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map((c, i) => `
+            <button type="button" class="cmd-item${i === activeIdx ? ' is-active' : ''}" data-idx="${i}" role="option" aria-selected="${i === activeIdx}">
+              <span class="cmd-item-left">
+                <span class="cmd-group">${c.group}</span>
+                <span>${c.label}</span>
+              </span>
+              <span class="cmd-hint">${c.hint}</span>
+            </button>
+          `)
+          .join('');
+
+        const activeEl = listEl.querySelector('.cmd-item.is-active');
+        if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+
+        listEl.querySelectorAll('.cmd-item').forEach((btn) => {
+          btn.addEventListener('mouseenter', () => {
+            activeIdx = Number(btn.dataset.idx);
+            listEl.querySelectorAll('.cmd-item').forEach((b, j) => b.classList.toggle('is-active', j === activeIdx));
+          });
+          btn.addEventListener('click', () => {
+            const cmd = filtered[Number(btn.dataset.idx)];
+            close();
+            if (cmd) cmd.run();
+          });
+        });
+      }
+
+      function open() {
+        window.__paletteOpen = true;
+        backdrop.classList.add('is-open');
+        backdrop.setAttribute('aria-hidden', 'false');
+        input.value = '';
+        activeIdx = 0;
+        render();
+        setTimeout(() => input.focus(), 20);
+      }
+
+      function close() {
+        window.__paletteOpen = false;
+        backdrop.classList.remove('is-open');
+        backdrop.setAttribute('aria-hidden', 'true');
+        input.blur();
+      }
+
+      function toggle() {
+        if (window.__paletteOpen) close();
+        else open();
+      }
+
+      if (openBtn) openBtn.addEventListener('click', open);
+
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) close();
+      });
+
+      input.addEventListener('input', () => {
+        activeIdx = 0;
+        render();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          toggle();
+          return;
+        }
+        if (!window.__paletteOpen) return;
+
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          close();
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (filtered.length > 0) {
+            activeIdx = (activeIdx + 1) % filtered.length;
+            render();
+          }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (filtered.length > 0) {
+            activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+            render();
+          }
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          const cmd = filtered[activeIdx];
+          close();
+          if (cmd) cmd.run();
+        }
+      });
+    })();
+
+    // 8. Right Page Indicator Rail
+    (function initPageRail() {
+      const railItems = Array.from(document.querySelectorAll('#page-rail .rail-item'));
+      const sections = Array.from(document.querySelectorAll('main > section'));
+      if (railItems.length === 0 || sections.length === 0) return;
+
+      function updateRail() {
+        const vh = window.innerHeight || 800;
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < sections.length; i++) {
+          const dist = Math.abs(sections[i].getBoundingClientRect().top);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = i;
+          }
+        }
+        railItems.forEach((btn, i) => btn.classList.toggle('is-active', i === bestIdx));
+      }
+
+      railItems.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.section);
+          if (window.__goToSection) window.__goToSection(idx);
+        });
+      });
+
+      window.addEventListener('scroll', updateRail, { passive: true });
+      window.addEventListener('resize', updateRail, { passive: true });
+      updateRail();
+    })();
+
+    // 9. Brand Easter Egg: click "swe3tie" 5x -> CS Flashbang SFX + ultra-bright Light Mode
+    (function initFlashbangEgg() {
+      const brandBtn = document.getElementById('brand-egg-btn');
+      const flashEl = document.getElementById('flashbang');
+      if (!brandBtn || !flashEl) return;
+
+      let taps = 0;
+      let tapTimer = null;
+      const flashAudio = new Audio('flashbang.mp3');
+      flashAudio.preload = 'auto';
+
+      function playFlashbangSFX() {
+        try {
+          flashAudio.currentTime = 0;
+          const p = flashAudio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch {}
+      }
+
+      function triggerFlashbang() {
+        const flashTextEl = document.getElementById('flashbang-text');
+        const toLight = !document.body.classList.contains('light-mode');
+        if (toLight) {
+          playFlashbangSFX();
+          if (flashTextEl) flashTextEl.classList.remove('is-show', 'is-out');
+          flashEl.classList.add('is-flash');
+          document.body.classList.add('light-mode');
+          if (window.__showToast) window.__showToast('FLASHBANG // LIGHT MODE');
+          // Show "FLASHBANG!" immediately BEHIND the fading white overlay so it emerges through the white haze
+          if (flashTextEl) {
+            flashTextEl.classList.remove('is-out');
+            flashTextEl.classList.add('is-show');
+          }
+          // Hold pure white 600ms, then fade out slowly over 3200ms
+          setTimeout(() => {
+            flashEl.classList.remove('is-flash');
+          }, 600);
+          setTimeout(() => {
+            if (flashTextEl) {
+              flashTextEl.classList.remove('is-show');
+              flashTextEl.classList.add('is-out');
+            }
+          }, 2600);
+        } else {
+          if (flashTextEl) flashTextEl.classList.remove('is-show', 'is-out');
+          document.body.classList.remove('light-mode');
+          if (window.__showToast) window.__showToast('DARK MODE');
+        }
+      }
+
+      brandBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        taps++;
+        brandBtn.classList.remove('is-tap');
+        void brandBtn.offsetWidth;
+        brandBtn.classList.add('is-tap');
+        setTimeout(() => brandBtn.classList.remove('is-tap'), 120);
+
+        clearTimeout(tapTimer);
+        if (taps >= 5) {
+          taps = 0;
+          triggerFlashbang();
+        } else {
+          tapTimer = setTimeout(() => { taps = 0; }, 1400);
+        }
+      });
+    })();
+  </script>
+</body>
 </html>
