@@ -60,11 +60,6 @@
       padding: 0;
       min-height: 100%;
       background-color: var(--bg-base);
-      background-image:
-        linear-gradient(to right, var(--pattern-color) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--pattern-color) 1px, transparent 1px);
-      background-size: var(--pattern-size) var(--pattern-size);
-      background-attachment: fixed;
       color: var(--text-primary);
       font-family: var(--font-sans);
       font-size: 14px;
@@ -75,7 +70,21 @@
       -ms-overflow-style: none;
       user-select: none;
       -webkit-user-select: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -36px;
+      background-image:
+        linear-gradient(to right, var(--pattern-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--pattern-color) 1px, transparent 1px);
+      background-size: var(--pattern-size) var(--pattern-size);
+      pointer-events: none;
+      z-index: -1;
+      will-change: transform;
       animation: grid-drift 10s linear infinite;
+      animation-delay: var(--grid-delay, 0s);
     }
 
     input, textarea {
@@ -84,8 +93,8 @@
     }
 
     @keyframes grid-drift {
-      0% { background-position: 0 0; }
-      100% { background-position: 36px 36px; }
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(36px, 36px, 0); }
     }
 
     body::before {
@@ -1765,9 +1774,606 @@
       margin: 0 0 20px;
       line-height: 1.55;
     }
+
+    /* === Blackout Flashlight Mode === */
+    #blackout-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 270;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        circle 135px at var(--bx, 50vw) var(--by, 50vh),
+        transparent 0%,
+        rgba(0, 0, 0, 0.55) 42%,
+        rgba(0, 0, 0, 0.995) 92%
+      );
+      transition: opacity 280ms ease;
+    }
+
+    body.blackout-on #blackout-overlay {
+      opacity: 1;
+    }
+
+    @media (max-width: 680px) {
+      #blackout-overlay {
+        background: radial-gradient(
+          circle 110px at var(--bx, 50vw) var(--by, 50vh),
+          transparent 0%,
+          rgba(0, 0, 0, 0.55) 42%,
+          rgba(0, 0, 0, 0.995) 92%
+        );
+      }
+    }
+
+    /* === Achievement Tracker Modal === */
+    #ach-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 290;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      background-color: rgba(7, 7, 9, 0.68);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+
+    #ach-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .ach-dialog {
+      width: 100%;
+      max-width: 480px;
+      background-color: rgba(14, 14, 17, 0.97);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-control);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      transform: translateY(-8px) scale(0.98);
+      transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #ach-backdrop.is-open .ach-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .ach-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+
+    .ach-count {
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ach-list {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .ach-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    .ach-item.is-unlocked {
+      border-color: var(--border-strong);
+      background-color: rgba(244, 244, 245, 0.05);
+    }
+
+    .ach-item-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .ach-name {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .ach-item.is-unlocked .ach-name {
+      color: var(--text-primary);
+    }
+
+    .ach-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .ach-badge {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .ach-item.is-unlocked .ach-badge {
+      color: var(--text-inverted);
+      background-color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .ach-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .ach-foot-btn {
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+    }
+
+    .ach-foot-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    body.light-mode #ach-backdrop,
+    body.egg-open #ach-backdrop {
+      background-color: rgba(248, 248, 248, 0.72);
+    }
+
+    body.light-mode .ach-dialog,
+    body.egg-open .ach-dialog {
+      background-color: rgba(255, 255, 255, 0.98);
+      border-color: rgba(7, 7, 9, 0.22);
+    }
+
+    body.light-mode .ach-head,
+    body.egg-open .ach-head,
+    body.light-mode .ach-name,
+    body.egg-open .ach-name {
+      color: #070709;
+    }
+
+    body.light-mode .ach-item.is-unlocked,
+    body.egg-open .ach-item.is-unlocked {
+      background-color: rgba(7, 7, 9, 0.05);
+      border-color: rgba(7, 7, 9, 0.28);
+    }
+
+    body.light-mode .ach-item.is-unlocked .ach-badge,
+    body.egg-open .ach-item.is-unlocked .ach-badge {
+      background-color: #070709;
+      color: #ffffff;
+      border-color: #070709;
+    }
+    /* === Content-only Page Transition (background & header stay live!) === */
+    #page-transition {
+      display: none !important;
+    }
+
+    main {
+      opacity: 0;
+      transform: translateY(12px);
+      transition:
+        opacity 280ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.page-ready main {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    body.page-leaving main {
+      opacity: 0;
+      transform: translateY(-10px);
+      transition:
+        opacity 180ms ease,
+        transform 180ms ease;
+    }
+
+    /* === Tết Nav Button Decor & Transition === */
+    nav a[href="newyear.html"] {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border: 1px solid rgba(220, 76, 76, 0.42);
+      border-radius: var(--radius-control);
+      background-color: rgba(220, 76, 76, 0.1);
+      color: #e6b86a !important;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    nav a[href="newyear.html"]::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: #dc4c4c;
+      box-shadow: 0 0 6px rgba(220, 76, 76, 0.8);
+      animation: tet-dot 1.8s ease-in-out infinite;
+    }
+    nav a[href="newyear.html"]:hover {
+      border-color: rgba(230, 184, 106, 0.72);
+      background-color: rgba(220, 76, 76, 0.2);
+      box-shadow: 0 0 12px rgba(220, 76, 76, 0.22);
+    }
+    body.light-mode nav a[href="newyear.html"] {
+      color: #b7791f !important;
+      border-color: rgba(197, 48, 48, 0.4);
+      background-color: rgba(197, 48, 48, 0.08);
+    }
+    @keyframes tet-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    #tet-transition {
+      position: fixed; inset: 0; z-index: 9996; pointer-events: none;
+      background-color: #0b0708; opacity: 0; will-change: opacity;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px;
+      perspective: 1300px;
+      transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #tet-transition::after {
+      content: ""; position: absolute; inset: 0;
+      border-top: 2px solid rgba(220, 76, 76, 0.65);
+      border-bottom: 2px solid rgba(230, 184, 106, 0.45);
+      pointer-events: none;
+    }
+    #tet-transition.is-on { opacity: 1; }
+
+    .cal-scene {
+      position: relative;
+      width: 248px; height: 316px;
+      transform-style: preserve-3d;
+      transform: rotateX(20deg) rotateY(-26deg) rotateZ(-2deg);
+      transition: transform 1150ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+    #tet-transition.is-on .cal-scene {
+      transform: rotateX(10deg) rotateY(-7deg) rotateZ(0deg);
+    }
+    .cal-shadow {
+      position: absolute;
+      left: 16px; right: -22px; bottom: -34px; height: 48px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, transparent 72%);
+      transform: rotateX(82deg) translateZ(-22px);
+      pointer-events: none;
+    }
+
+    /* === 3D Lacquer Backboard === */
+    .cal-board {
+      position: relative;
+      width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      border-radius: 6px;
+      border: 1px solid rgba(230, 184, 106, 0.68);
+      background:
+        repeating-linear-gradient(135deg, rgba(230, 184, 106, 0.03) 0px, rgba(230, 184, 106, 0.03) 1px, transparent 1px, transparent 7px),
+        linear-gradient(180deg, #5c1215 0%, #3d0b0d 55%, #2d080a 100%);
+      box-shadow: inset 0 1px 0 rgba(243, 210, 143, 0.35), inset 0 -12px 24px rgba(0, 0, 0, 0.45);
+    }
+    .cal-board-back {
+      position: absolute; inset: 0;
+      background: #1a0607;
+      border: 1px solid rgba(185, 137, 62, 0.35);
+      border-radius: 6px;
+      transform: translateZ(-10px);
+    }
+    .cal-board-side {
+      position: absolute; top: 0; right: 0;
+      width: 10px; height: 100%;
+      transform-origin: right center;
+      transform: rotateY(90deg);
+      background: linear-gradient(180deg, #3c0c0f 0%, #240608 100%);
+      border-top: 1px solid rgba(230, 184, 106, 0.45);
+      border-bottom: 1px solid rgba(230, 184, 106, 0.45);
+    }
+    .cal-board-bottom {
+      position: absolute; left: 0; bottom: 0;
+      width: 100%; height: 10px;
+      transform-origin: center bottom;
+      transform: rotateX(-90deg);
+      background: linear-gradient(90deg, #280608 0%, #3e0d10 50%, #1d0506 100%);
+      border-left: 1px solid rgba(230, 184, 106, 0.35);
+      border-right: 1px solid rgba(230, 184, 106, 0.35);
+    }
+    .cal-cord {
+      position: absolute; top: -26px; left: 50%;
+      width: 58px; height: 32px;
+      transform: translateX(-50%) translateZ(-2px);
+      pointer-events: none;
+    }
+    .cal-grommet {
+      position: absolute; top: 8px; left: 50%;
+      width: 14px; height: 14px;
+      transform: translateX(-50%) translateZ(2px);
+      border-radius: 50%;
+      border: 2.5px solid #e6b86a;
+      background: #0b0708;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(243, 210, 143, 0.5);
+      z-index: 4;
+    }
+    .cal-corner {
+      position: absolute; width: 22px; height: 22px;
+      pointer-events: none; z-index: 3; opacity: 0.85;
+    }
+    .cal-corner.tl { top: 6px; left: 6px; }
+    .cal-corner.tr { top: 6px; right: 6px; transform: scaleX(-1); }
+    .cal-corner.bl { bottom: 6px; left: 6px; transform: scaleY(-1); }
+    .cal-corner.br { bottom: 6px; right: 6px; transform: scale(-1, -1); }
+
+    .cal-plate {
+      position: absolute; top: 30px; left: 22px; right: 22px;
+      padding: 6px 8px;
+      text-align: center;
+      border-top: 1px solid rgba(230, 184, 106, 0.55);
+      border-bottom: 1px solid rgba(230, 184, 106, 0.55);
+      background: rgba(0, 0, 0, 0.22);
+      font-family: var(--font-mono);
+      transform: translateZ(2px);
+    }
+    .cal-plate-main {
+      display: block; font-size: 10px; font-weight: 600;
+      letter-spacing: 0.16em; color: #f3d28f;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    }
+    .cal-plate-sub {
+      display: block; font-size: 7.5px; letter-spacing: 0.2em;
+      color: rgba(230, 184, 106, 0.78); margin-top: 2px;
+    }
+
+    /* === 3D Brass Clamp Bar === */
+    .cal-clamp {
+      position: absolute; top: 68px; left: 19px; right: 19px; height: 18px;
+      transform: translateZ(24px);
+      transform-style: preserve-3d;
+      border-radius: 2px;
+      border: 1px solid #f3d28f;
+      background: linear-gradient(180deg, #f3d28f 0%, #c89847 36%, #9b6c26 76%, #7a5219 100%);
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      z-index: 25;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px;
+    }
+    .cal-clamp-ridge {
+      font-family: var(--font-mono); font-size: 6.5px; font-weight: 600;
+      letter-spacing: 0.22em; color: rgba(45, 16, 6, 0.78);
+    }
+    .cal-screw {
+      position: relative; width: 9px; height: 9px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff0c7 0%, #b9893e 55%, #5c3a0f 100%);
+      border: 1px solid rgba(56, 30, 6, 0.7);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+    .cal-screw::after {
+      content: ""; position: absolute; top: 50%; left: 1px; right: 1px; height: 1.5px;
+      background: #3b2207; transform: translateY(-50%) rotate(-28deg);
+    }
+
+    /* === 3D Stacked Paper Pad === */
+    .cal-pad {
+      position: absolute; top: 82px; left: 22px;
+      width: 204px; height: 214px;
+      transform-style: preserve-3d;
+      z-index: 10;
+    }
+    .cal-side {
+      position: absolute; top: 0; right: 0;
+      width: 22px; height: 100%;
+      transform-origin: right center;
+      transform: translateZ(22px) rotateY(90deg);
+      background:
+        repeating-linear-gradient(to bottom, #3a312c 0px, #3a312c 1px, #1d1716 1px, #1d1716 3px);
+      border-top: 1px solid rgba(230, 184, 106, 0.55);
+      border-bottom: 1px solid rgba(220, 76, 76, 0.55);
+      border-right: 1px solid rgba(230, 184, 106, 0.4);
+    }
+    .cal-side::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 34px;
+      background: repeating-linear-gradient(to bottom, #8f2222 0px, #8f2222 1px, #591414 1px, #591414 3px);
+      border-bottom: 1px solid rgba(230, 184, 106, 0.45);
+    }
+    .cal-bottom {
+      position: absolute; left: 0; bottom: 0;
+      width: 100%; height: 22px;
+      transform-origin: center bottom;
+      transform: translateZ(22px) rotateX(-90deg);
+      background:
+        repeating-linear-gradient(to right, #3a312c 0px, #3a312c 2px, #1a1414 2px, #1a1414 4px);
+      border-left: 1px solid rgba(230, 184, 106, 0.45);
+      border-right: 1px solid rgba(230, 184, 106, 0.45);
+      border-bottom: 1px solid rgba(220, 76, 76, 0.45);
+    }
+
+    /* === Double-Sided Flipping Sheets === */
+    .cal-page {
+      position: absolute; inset: 0;
+      transform-style: preserve-3d;
+      transform-origin: top center;
+      transform: translateZ(22px);
+      will-change: transform, opacity;
+    }
+    .cal-front, .cal-backface {
+      position: absolute; inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 0 0 3px 3px;
+      overflow: hidden;
+    }
+    .cal-front {
+      display: flex; flex-direction: column;
+      border: 1px solid rgba(230, 184, 106, 0.42);
+      border-top: none;
+      background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 4px),
+        linear-gradient(180deg, #1d171a 0%, #110e11 100%);
+      box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.45);
+    }
+    /* Tear-off perforation dots */
+    .cal-front::before {
+      content: ""; position: absolute; top: 4px; left: 6px; right: 6px; height: 3px;
+      background-image: radial-gradient(circle, rgba(230, 184, 106, 0.55) 1px, transparent 1.2px);
+      background-size: 6px 3px;
+      pointer-events: none; z-index: 2;
+    }
+    .cal-backface {
+      transform: rotateX(180deg);
+      border: 1px solid rgba(185, 137, 62, 0.35);
+      background:
+        repeating-linear-gradient(0deg, rgba(220, 76, 76, 0.05) 0px, rgba(220, 76, 76, 0.05) 2px, transparent 2px, transparent 6px),
+        linear-gradient(180deg, #161013 0%, #0d090b 100%);
+      display: grid; place-items: center;
+    }
+    .cal-ghost {
+      font-family: var(--font-mono); font-size: 76px; font-weight: 600;
+      color: rgba(244, 244, 245, 0.05); transform: scaleX(-1);
+      letter-spacing: -0.04em;
+    }
+
+    .cal-head {
+      margin-top: 8px; height: 28px; padding: 0 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid rgba(230, 184, 106, 0.3);
+      border-bottom: 1px solid rgba(220, 76, 76, 0.55);
+      background: linear-gradient(180deg, rgba(185, 48, 48, 0.38) 0%, rgba(120, 24, 24, 0.2) 100%);
+      font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.14em; color: #f4f4f5;
+    }
+    .cal-head b { color: #e6b86a; font-weight: 600; }
+
+    .cal-mid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 38px 1fr 38px;
+      align-items: center;
+      padding: 4px 6px;
+      gap: 2px;
+    }
+    .cal-col {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; text-align: center;
+      font-family: var(--font-mono);
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 4px 2px; height: 100%;
+    }
+    .cal-col.is-right { border-right: none; border-left: 1px solid rgba(255, 255, 255, 0.06); }
+    .cal-col-k { font-size: 5.5px; letter-spacing: 0.14em; color: #71717a; text-transform: uppercase; }
+    .cal-col-v { font-size: 6.5px; line-height: 1.3; letter-spacing: 0.04em; color: #d4d4d8; }
+    .cal-col-v.gold { color: #e6b86a; }
+
+    .cal-center {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .cal-num {
+      font-family: var(--font-mono); font-size: 68px; font-weight: 600;
+      line-height: 0.94; letter-spacing: -0.05em; color: #f4f4f5;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
+    }
+    .cal-page.is-final .cal-front {
+      background:
+        radial-gradient(circle at 50% 44%, rgba(220, 76, 76, 0.2) 0%, transparent 66%),
+        repeating-linear-gradient(0deg, rgba(230, 184, 106, 0.02) 0px, rgba(230, 184, 106, 0.02) 1px, transparent 1px, transparent 4px),
+        linear-gradient(180deg, #241416 0%, #140c0e 100%);
+      border-color: rgba(230, 184, 106, 0.72);
+    }
+    .cal-page.is-final .cal-num {
+      color: #e6b86a;
+      text-shadow: 0 0 18px rgba(230, 184, 106, 0.4), 0 3px 0 rgba(0, 0, 0, 0.55);
+    }
+    .cal-seal {
+      position: absolute; right: 2px; bottom: -2px;
+      width: 22px; height: 22px;
+      border: 1.5px solid #dc4c4c;
+      border-radius: 2px;
+      display: grid; place-items: center;
+      font-family: var(--font-serif); font-size: 8px; font-weight: 700;
+      color: #dc4c4c; letter-spacing: 0.04em;
+      transform: rotate(-10deg);
+      background: rgba(220, 76, 76, 0.08);
+    }
+    .cal-shimmer {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 30%, rgba(243, 210, 143, 0.22) 50%, transparent 70%);
+      transform: translateX(-120%);
+      will-change: transform;
+    }
+    #tet-transition.is-reveal .cal-shimmer {
+      animation: cal-shimmer-sweep 560ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes cal-shimmer-sweep {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(120%); }
+    }
+
+    .cal-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 5px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(0, 0, 0, 0.2);
+      font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.1em;
+    }
+    .cal-dow { color: #dc4c4c; font-weight: 600; text-transform: uppercase; }
+    .cal-lunar { color: #e6b86a; }
+    .cal-proverb {
+      padding: 6px 8px 8px;
+      text-align: center;
+      font-family: var(--font-serif); font-style: italic; font-size: 11px;
+      line-height: 1.2; color: #a1a1aa;
+    }
+    .cal-page.is-final .cal-proverb { color: #e6b86a; }
+
+    .cal-page.is-flip {
+      animation: cal-flip-3d 360ms cubic-bezier(0.55, 0.04, 0.68, 0.2) forwards;
+    }
+    @keyframes cal-flip-3d {
+      0% { transform: translateZ(22px) rotateX(0deg); opacity: 1; }
+      45% { transform: translateZ(34px) rotateX(-88deg); opacity: 1; }
+      90% { opacity: 0.92; }
+      100% { transform: translateZ(24px) rotateX(-178deg); opacity: 0; }
+    }
+    .cal-caption {
+      font-family: var(--font-serif); font-style: italic; font-size: 32px;
+      color: #e6b86a; letter-spacing: 0.04em;
+    }
   </style>
 </head>
 <body>
+  <div id="page-transition" aria-hidden="true"></div>
   <div id="flashbang" aria-hidden="true"></div>
   <div id="flashbang-text" aria-hidden="true">FLASHBANG!</div>
   <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
@@ -1782,14 +2388,16 @@
       <div class="container nav-inner">
         <button type="button" class="brand" id="brand-egg-btn" aria-label="swe3tie">
           <span class="brand-mark">
-            <img src="/logo.png" alt="swe3tie" onerror="this.style.display='none'; this.parentElement.textContent='SW';" />
+            <img src="/logo.png" alt="swe3tie" decoding="async" onerror="this.style.display='none'; this.parentElement.textContent='SW';" />
           </span>
           <span>swe3tie</span>
         </button>
         <nav>
-          <a href="#projects">Projects</a>
-          <a href="#about">About</a>
-          <a href="#contact">Contact</a>
+          <a href="index.html" class="active">Home</a>
+          <a href="projects.html">Projects</a>
+          <a href="uses.html">Uses</a>
+          <a href="newyear.html">Tết</a>
+          <a href="links.html">Links</a>
           <button type="button" class="cmd-trigger" id="cmd-open-btn" aria-label="Open command palette">Ctrl K</button>
         </nav>
       </div>
@@ -1865,6 +2473,10 @@
                 <span>↗</span>
               </div>
             </a>
+          </div>
+
+          <div class="projects-more reveal reveal-delay-1" style="margin-top: 16px; display: flex; justify-content: flex-end;">
+            <a href="projects.html" class="sys-label" style="text-decoration: none; font-size: 11px; color: var(--text-muted); transition: color var(--transition-fast);" onmouseover="this.style.color='var(--text-primary)'" onmouseout="this.style.color='var(--text-muted)'">curious? view all projects →</a>
           </div>
         </div>
       </section>
@@ -2073,6 +2685,20 @@
     <span>GRAVITY: ON · DRAG &amp; THROW</span>
     <button type="button" id="gravity-restore-btn">Restore</button>
   </div>
+  <div id="blackout-overlay" aria-hidden="true"></div>
+  <div id="ach-backdrop" aria-hidden="true">
+    <div class="ach-dialog" role="dialog" aria-modal="true" aria-label="Achievements">
+      <div class="ach-head">
+        <span>ACHIEVEMENTS</span>
+        <span class="ach-count" id="ach-count">0 / 6</span>
+      </div>
+      <div class="ach-list" id="ach-list"></div>
+      <div class="ach-foot">
+        <button type="button" class="ach-foot-btn" id="ach-reset-btn">Reset</button>
+        <button type="button" class="ach-foot-btn" id="ach-close-btn">Close</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Right Page Indicator Rail -->
   <nav class="page-rail" id="page-rail" aria-label="Section navigation">
@@ -2184,9 +2810,9 @@
       const toastEl = document.getElementById('toast');
       let toastTimer = null;
 
-      function showToast(value) {
+      function showToast(value, tag = 'INFO') {
         if (!toastEl) return;
-        toastEl.innerHTML = `<span class="toast-tag">[ COPIED ]</span><span>${value}</span>`;
+        toastEl.innerHTML = `<span class="toast-tag">[ ${tag} ]</span><span>${value}</span>`;
         toastEl.classList.add('is-show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2000);
@@ -2222,7 +2848,7 @@
           const val = btn.getAttribute('data-copy');
           if (!val) return;
           await copyText(val);
-          showToast(val);
+          showToast(val, 'COPIED');
           const prev = btn.textContent;
           btn.textContent = 'Done';
           btn.classList.add('is-copied');
@@ -2515,22 +3141,25 @@
             ringRot += rotVel;
           }
 
-          if (activeCard && !window.__gravityOn) {
+          if (activeCard && !window.__gravityOn && (Math.abs(targetCardX - cardX) > 0.01 || Math.abs(targetCardY - cardY) > 0.01 || Math.abs(targetRot - ringRot) > 0.01 || Math.abs(rotVel) > 0.01)) {
             activeCard.style.transform = `translate3d(${cardX.toFixed(2)}px, ${cardY.toFixed(2)}px, 0) rotate(${ringRot.toFixed(2)}deg)`;
           }
 
           const lerpPos = activeCard ? 0.34 : 0.18;
           const lerpSize = activeCard ? 0.28 : 0.24;
+          const prevRX = ringX, prevRY = ringY, prevRW = ringW, prevRH = ringH;
           ringX += (targetX - ringX) * lerpPos;
           ringY += (targetY - ringY) * lerpPos;
           ringW += (targetW - ringW) * lerpSize;
           ringH += (targetH - ringH) * lerpSize;
 
-          cursorRing.style.left = `${ringX.toFixed(2)}px`;
-          cursorRing.style.top = `${ringY.toFixed(2)}px`;
-          cursorRing.style.width = `${ringW.toFixed(2)}px`;
-          cursorRing.style.height = `${ringH.toFixed(2)}px`;
-          cursorRing.style.transform = `translate(-50%, -50%) rotate(${ringRot.toFixed(2)}deg)`;
+          if (Math.abs(ringX - prevRX) > 0.01 || Math.abs(ringY - prevRY) > 0.01 || Math.abs(ringW - prevRW) > 0.01 || Math.abs(ringH - prevRH) > 0.01 || Math.abs(targetRot - ringRot) > 0.01) {
+            cursorRing.style.left = `${ringX.toFixed(2)}px`;
+            cursorRing.style.top = `${ringY.toFixed(2)}px`;
+            cursorRing.style.width = `${ringW.toFixed(2)}px`;
+            cursorRing.style.height = `${ringH.toFixed(2)}px`;
+            cursorRing.style.transform = `translate(-50%, -50%) rotate(${ringRot.toFixed(2)}deg)`;
+          }
         }
         requestAnimationFrame(animateCursor);
       }
@@ -2609,6 +3238,7 @@
       if (window.__shockwaveGravity) {
         window.__shockwaveGravity(ox, oy, 560);
       }
+      if (window.__unlockAchievement) window.__unlockAchievement('shockwave');
     }
 
     window.addEventListener('mousemove', (e) => {
@@ -2623,29 +3253,107 @@
     function resize() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      nodes = [];
-      const count = Math.min(48, Math.max(24, Math.floor(canvas.width / 32)));
-      for (let i = 0; i < count; i++) {
-        nodes.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          vx: (Math.random() - 0.5) * 0.9,
-          vy: (Math.random() - 0.5) * 0.9,
-          size: 3 + Math.random() * 4,
-          phase: Math.random() * Math.PI * 2,
-          speed: 0.025 + Math.random() * 0.03,
-          depth: 0.4 + Math.random() * 0.8
+      if (nodes.length === 0) {
+        const count = Math.min(48, Math.max(24, Math.floor(canvas.width / 32)));
+        for (let i = 0; i < count; i++) {
+          nodes.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            vx: (Math.random() - 0.5) * 0.9,
+            vy: (Math.random() - 0.5) * 0.9,
+            size: 3 + Math.random() * 4,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.025 + Math.random() * 0.03,
+            depth: 0.4 + Math.random() * 0.8
+          });
+        }
+      } else {
+        // Keep existing nodes seamlessly within new bounds
+        nodes.forEach((n) => {
+          n.x = Math.min(canvas.width, Math.max(0, n.x));
+          n.y = Math.min(canvas.height, Math.max(0, n.y));
         });
       }
       const maxR = Math.max(canvas.width, canvas.height) * 0.45;
-      rings = [
-        { r: 0, maxR },
-        { r: maxR * 0.33, maxR },
-        { r: maxR * 0.66, maxR }
-      ];
+      if (rings.length === 0) {
+        rings = [
+          { r: 0, maxR },
+          { r: maxR * 0.33, maxR },
+          { r: maxR * 0.66, maxR }
+        ];
+      } else {
+        rings.forEach((ring) => { ring.maxR = maxR; });
+      }
     }
 
+    // Seamless background state restore/save across page navigation
+    (function restoreBgState() {
+      try {
+        const raw = sessionStorage.getItem('swe3tie_bg_state');
+        if (!raw) return;
+        const st = JSON.parse(raw);
+        const dtFrames = Math.max(0, Math.min(45, ((Date.now() - (st.ts || Date.now())) / 16.667)));
+        const h = window.innerHeight || 800;
+        const w = window.innerWidth || 1200;
+        if (typeof st.scanY === 'number' && Number.isFinite(st.scanY)) {
+          scanY = (st.scanY + dtFrames * 1.2) % h;
+        }
+        if (Array.isArray(st.rings) && st.rings.length > 0) {
+          const maxR = Math.max(w, h) * 0.45;
+          const validRings = st.rings.map((r) => (typeof r === 'number' ? r : r?.r)).filter((r) => Number.isFinite(r));
+          if (validRings.length > 0) {
+            rings = validRings.map((r) => ({ r: (r + dtFrames * 0.9) % maxR, maxR }));
+          }
+        }
+        if (Array.isArray(st.nodes) && st.nodes.length > 0) {
+          const validNodes = st.nodes.filter((n) => n && Number.isFinite(n.x) && Number.isFinite(n.y));
+          if (validNodes.length > 0) {
+            nodes = validNodes.map((n) => ({
+              x: Math.min(w, Math.max(0, n.x + (Number.isFinite(n.vx) ? n.vx : 0) * dtFrames)),
+              y: Math.min(h, Math.max(0, n.y + (Number.isFinite(n.vy) ? n.vy : 0) * dtFrames)),
+              vx: Number.isFinite(n.vx) ? n.vx : (Math.random() - 0.5) * 0.28,
+              vy: Number.isFinite(n.vy) ? n.vy : (Math.random() - 0.5) * 0.28,
+              size: Number.isFinite(n.size) ? n.size : 5,
+              phase: Number.isFinite(n.phase) ? n.phase + (Number.isFinite(n.speed) ? n.speed : 0.02) * dtFrames : Math.random() * Math.PI * 2,
+              speed: Number.isFinite(n.speed) ? n.speed : 0.02,
+              depth: Number.isFinite(n.depth) ? n.depth : 0.7
+            }));
+          }
+        }
+        if (typeof st.gridPhase === 'number' && Number.isFinite(st.gridPhase)) {
+          const newPhase = (st.gridPhase + ((Date.now() - (st.ts || Date.now())) / 10000)) % 1;
+          document.body.style.setProperty('--grid-delay', `-${(newPhase * 10).toFixed(3)}s`);
+        }
+        if (st.lightMode) {
+          document.body.classList.add('light-mode');
+        }
+      } catch {}
+    })();
+
+    window.__saveBgState = function () {
+      try {
+        const elapsedSec = (performance.now() / 1000) % 10;
+        const prevDelay = Math.abs(parseFloat(document.body.style.getPropertyValue('--grid-delay')) || 0);
+        const gridPhase = ((prevDelay + elapsedSec) % 10) / 10;
+        sessionStorage.setItem('swe3tie_bg_state', JSON.stringify({
+          ts: Date.now(),
+          scanY,
+          rings: rings.map((r) => r.r),
+          nodes: nodes.map((n) => ({
+            x: n.x, y: n.y, vx: n.vx, vy: n.vy, size: n.size, phase: n.phase, speed: n.speed, depth: n.depth || 0.7
+          })),
+          gridPhase,
+          lightMode: document.body.classList.contains('light-mode')
+        }));
+      } catch {}
+    };
+    window.addEventListener('pagehide', window.__saveBgState);
+
     function draw() {
+      if (document.hidden) {
+        requestAnimationFrame(draw);
+        return;
+      }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const isLight = document.body.classList.contains('light-mode');
       const rgb = isLight ? '9, 9, 11' : '244, 244, 245';
@@ -2741,17 +3449,19 @@
       }
 
       // Nodes crosshair (+) & đường nối
+      ctx.lineWidth = 1;
       for (let i = 0; i < nodes.length; i++) {
         const a = nodes[i];
         const pa = positions[i];
 
         for (let j = i + 1; j < nodes.length; j++) {
           const pb = positions[j];
-          const dist = Math.hypot(pa.x - pb.x, pa.y - pb.y);
-          if (dist < 160) {
-            const alpha = (1 - dist / 160) * (isLight ? 0.16 : 0.22);
+          const dx = pa.x - pb.x;
+          const dy = pa.y - pb.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 25600) {
+            const alpha = (1 - Math.sqrt(d2) / 160) * (isLight ? 0.16 : 0.22);
             ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(pa.x, pa.y);
             ctx.lineTo(pb.x, pb.y);
@@ -2759,11 +3469,12 @@
           }
         }
 
-        const mDist = Math.hypot(pa.x - mouse.x, pa.y - mouse.y);
-        if (mDist < 190) {
-          const mAlpha = (1 - mDist / 190) * (isLight ? 0.28 : 0.35);
+        const mdx = pa.x - mouse.x;
+        const mdy = pa.y - mouse.y;
+        const md2 = mdx * mdx + mdy * mdy;
+        if (md2 < 36100) {
+          const mAlpha = (1 - Math.sqrt(md2) / 190) * (isLight ? 0.28 : 0.35);
           ctx.strokeStyle = `rgba(${rgb}, ${mAlpha.toFixed(3)})`;
-          ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(pa.x, pa.y);
           ctx.lineTo(mouse.x, mouse.y);
@@ -2772,7 +3483,6 @@
 
         const nodeAlpha = 0.2 + (Math.sin(a.phase) + 1) * (isLight ? 0.16 : 0.22);
         ctx.strokeStyle = `rgba(${rgb}, ${nodeAlpha.toFixed(3)})`;
-        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(pa.x - a.size, pa.y);
         ctx.lineTo(pa.x + a.size, pa.y);
@@ -3223,12 +3933,14 @@
           if (titleEl) titleEl.innerHTML = 'You smashed the <em>page.</em>';
           if (copyEl) copyEl.innerHTML = 'Dropping heavy UI straight through the floor?<br />Nice throw — welcome to the white void.';
           if (chipEl) chipEl.textContent = 'heavy_impact';
-          if (window.__showToast) window.__showToast('BREACH // HEAVY IMPACT');
+          if (window.__unlockAchievement) window.__unlockAchievement('heavy_impact');
+          if (window.__showToast) window.__showToast('HEAVY IMPACT', 'BREACH');
         } else {
           if (eyebrowEl) eyebrowEl.textContent = 'OUT OF BOUNDS · 0xB0770M';
           if (titleEl) titleEl.innerHTML = 'You broke the <em>page.</em>';
           if (copyEl) copyEl.innerHTML = 'I told you I make, bake and break software.<br />Congrats — you scrolled right through the floor.';
           if (chipEl) chipEl.textContent = 'floor_breaker';
+          if (window.__unlockAchievement) window.__unlockAchievement('floor_breaker');
         }
         spawnShards();
         document.body.classList.add('egg-open');
@@ -3562,10 +4274,14 @@
         { group: 'Nav', label: 'Go to Projects', hint: '#projects', keywords: 'projects sgcity sealcore', run: () => { if (window.__closeEasterEgg) window.__closeEasterEgg(); if (window.__goToSection) window.__goToSection(1); } },
         { group: 'Nav', label: 'Go to About', hint: '#about', keywords: 'about now stack', run: () => { if (window.__closeEasterEgg) window.__closeEasterEgg(); if (window.__goToSection) window.__goToSection(2); } },
         { group: 'Nav', label: 'Go to Contact', hint: '#contact', keywords: 'contact social links', run: () => { if (window.__closeEasterEgg) window.__closeEasterEgg(); if (window.__goToSection) window.__goToSection(3); } },
+        { group: 'Nav', label: 'Open Projects', hint: 'projects.html', keywords: 'projects archive sgcity sealcore work', run: () => { if (window.__navigateWithTransition) window.__navigateWithTransition('projects.html'); else window.location.href = 'projects.html'; } },
+        { group: 'Nav', label: 'Open Uses', hint: 'uses.html', keywords: 'uses gear setup hardware software stack', run: () => { if (window.__navigateWithTransition) window.__navigateWithTransition('uses.html'); else window.location.href = 'uses.html'; } },
+        { group: 'Nav', label: 'Open Tết Countdown', hint: 'newyear.html', keywords: 'tet new year countdown 2027 nam moi', run: () => { if (window.__navigateWithTransition) window.__navigateWithTransition('newyear.html'); else window.location.href = 'newyear.html'; } },
+        { group: 'Nav', label: 'Open Links', hint: 'links.html', keywords: 'links bio socials contact', run: () => { if (window.__navigateWithTransition) window.__navigateWithTransition('links.html'); else window.location.href = 'links.html'; } },
 
-        { group: 'Copy', label: 'Copy Server IP', hint: 'mc.swe3tie.qzz.io', keywords: 'ip minecraft server sgcity copy', run: async () => { if (window.__copyText) await window.__copyText('mc.swe3tie.qzz.io'); if (window.__showToast) window.__showToast('mc.swe3tie.qzz.io'); } },
-        { group: 'Copy', label: 'Copy Discord', hint: 'swxtie.', keywords: 'discord username copy', run: async () => { if (window.__copyText) await window.__copyText('swxtie.'); if (window.__showToast) window.__showToast('swxtie.'); } },
-        { group: 'Copy', label: 'Copy Email', hint: 'dradangsuy@gmail.com', keywords: 'email mail gmail copy', run: async () => { if (window.__copyText) await window.__copyText('dradangsuy@gmail.com'); if (window.__showToast) window.__showToast('dradangsuy@gmail.com'); } },
+        { group: 'Copy', label: 'Copy Server IP', hint: 'mc.swe3tie.qzz.io', keywords: 'ip minecraft server sgcity copy', run: async () => { if (window.__copyText) await window.__copyText('mc.swe3tie.qzz.io'); if (window.__showToast) window.__showToast('mc.swe3tie.qzz.io', 'COPIED'); } },
+        { group: 'Copy', label: 'Copy Discord', hint: 'swxtie.', keywords: 'discord username copy', run: async () => { if (window.__copyText) await window.__copyText('swxtie.'); if (window.__showToast) window.__showToast('swxtie.', 'COPIED'); } },
+        { group: 'Copy', label: 'Copy Email', hint: 'dradangsuy@gmail.com', keywords: 'email mail gmail copy', run: async () => { if (window.__copyText) await window.__copyText('dradangsuy@gmail.com'); if (window.__showToast) window.__showToast('dradangsuy@gmail.com', 'COPIED'); } },
 
         { group: 'Link', label: 'Open SG City', hint: 'sgcity.swe3tie.qzz.io', keywords: 'sgcity web server', run: () => window.open('https://sgcity.swe3tie.qzz.io', '_blank', 'noreferrer') },
         { group: 'Link', label: 'Open SealCore', hint: 'SEAL-frontier/SealCore', keywords: 'sealcore plugin github', run: () => window.open('https://github.com/SEAL-frontier/SealCore', '_blank', 'noreferrer') },
@@ -3573,7 +4289,9 @@
         { group: 'Link', label: 'Open Discord Server', hint: 'discord.gg/yvC4smWyng', keywords: 'discord server invite', run: () => window.open('https://discord.gg/yvC4smWyng', '_blank', 'noreferrer') },
         { group: 'Link', label: 'Open Facebook', hint: 'swxtie', keywords: 'facebook fb', run: () => window.open('https://facebook.com/swxtie', '_blank', 'noreferrer') },
         { group: 'Link', label: 'Open Instagram', hint: 'ig.sw_', keywords: 'instagram ig', run: () => window.open('https://instagram.com/ig.sw_', '_blank', 'noreferrer') },
-        { group: 'Link', label: 'Open TikTok', hint: '.5th10._', keywords: 'tiktok', run: () => window.open('https://www.tiktok.com/@.5th10._', '_blank', 'noreferrer') }
+        { group: 'Link', label: 'Open TikTok', hint: '.5th10._', keywords: 'tiktok', run: () => window.open('https://www.tiktok.com/@.5th10._', '_blank', 'noreferrer') },
+
+        { group: 'Fun', label: 'Achievements', hint: 'View unlocked progress', keywords: 'achievements ach stats progress trophy', run: () => { if (window.__openAchievements) window.__openAchievements(); } }
       ];
 
       const secretBreakCommand = {
@@ -3590,6 +4308,13 @@
         run: () => { if (window.__toggleGravity) window.__toggleGravity(); }
       };
 
+      const secretBlackoutCommand = {
+        group: '???',
+        label: 'blackout',
+        hint: 'Turn off the lights',
+        run: () => { if (window.__toggleBlackout) window.__toggleBlackout(); }
+      };
+
       let filtered = commands.slice();
       let activeIdx = 0;
 
@@ -3599,6 +4324,8 @@
           filtered = [secretBreakCommand];
         } else if (q === 'gravity') {
           filtered = [secretGravityCommand];
+        } else if (q === 'blackout') {
+          filtered = [secretBlackoutCommand];
         } else {
           filtered = q
             ? commands.filter((c) => `${c.group} ${c.label} ${c.hint} ${c.keywords}`.toLowerCase().includes(q))
@@ -3764,7 +4491,8 @@
           if (flashTextEl) flashTextEl.classList.remove('is-show', 'is-out');
           flashEl.classList.add('is-flash');
           document.body.classList.add('light-mode');
-          if (window.__showToast) window.__showToast('FLASHBANG // LIGHT MODE');
+          if (window.__unlockAchievement) window.__unlockAchievement('flashbanged');
+          if (window.__showToast) window.__showToast('LIGHT MODE', 'FLASHBANG');
           // Show "FLASHBANG!" immediately BEHIND the fading white overlay so it emerges through the white haze
           if (flashTextEl) {
             flashTextEl.classList.remove('is-out');
@@ -3783,7 +4511,7 @@
         } else {
           if (flashTextEl) flashTextEl.classList.remove('is-show', 'is-out');
           document.body.classList.remove('light-mode');
-          if (window.__showToast) window.__showToast('DARK MODE');
+          if (window.__showToast) window.__showToast('DARK MODE', 'MODE');
         }
       }
 
@@ -4502,7 +5230,8 @@
         window.addEventListener('pointerup', onPointerUp);
         window.addEventListener('pointercancel', onPointerUp);
         document.addEventListener('click', onClickCapture, true);
-        if (window.__showToast) window.__showToast('GRAVITY: ON');
+        if (window.__showToast) window.__showToast('ON', 'GRAVITY');
+        if (window.__unlockAchievement) window.__unlockAchievement('gravity_kid');
         // Fast camera whoosh down to the last section to watch everything rain & pile up
         if (window.__goToSection) window.__goToSection(sections.length - 1);
         rafId = requestAnimationFrame(step);
@@ -4539,7 +5268,7 @@
         window.removeEventListener('pointercancel', onPointerUp);
         document.removeEventListener('click', onClickCapture, true);
         if (window.__updateScrollReveals) window.__updateScrollReveals();
-        if (window.__showToast) window.__showToast('GRAVITY: OFF');
+        if (window.__showToast) window.__showToast('OFF', 'GRAVITY');
       }
 
       function disableGravity() {
@@ -4563,7 +5292,7 @@
           barEl.setAttribute('aria-hidden', 'true');
         }
         if (window.__goToSection) window.__goToSection(originSectionIdx);
-        if (window.__showToast) window.__showToast('RESTORING...');
+        if (window.__showToast) window.__showToast('RESTORING...', 'GRAVITY');
       }
 
       window.__shockwaveGravity = function (ox, oy, radius) {
@@ -4642,6 +5371,268 @@
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && active && !window.__paletteOpen) {
           disableGravity();
+        }
+      });
+    })();
+
+    // 12. Blackout Flashlight Mode (visible in Ctrl+K)
+    (function initBlackout() {
+      const overlay = document.getElementById('blackout-overlay');
+      if (!overlay) return;
+      let on = false;
+
+      function moveSpot(x, y) {
+        overlay.style.setProperty('--bx', `${x}px`);
+        overlay.style.setProperty('--by', `${y}px`);
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        if (!on) return;
+        moveSpot(e.clientX, e.clientY);
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!on || e.touches.length === 0) return;
+        moveSpot(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      window.__toggleBlackout = function () {
+        on = !on;
+        document.body.classList.toggle('blackout-on', on);
+        if (on) {
+          if (window.__unlockAchievement) window.__unlockAchievement('night_owl');
+          if (window.__showToast) window.__showToast('ON', 'BLACKOUT');
+        } else {
+          if (window.__showToast) window.__showToast('OFF', 'BLACKOUT');
+        }
+      };
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && on && !window.__paletteOpen) {
+          window.__toggleBlackout();
+        }
+      });
+    })();
+
+    // 13. Achievement Tracker (persisted in localStorage, visible in Ctrl+K)
+    (function initAchievements() {
+      const backdrop = document.getElementById('ach-backdrop');
+      const listEl = document.getElementById('ach-list');
+      const countEl = document.getElementById('ach-count');
+      const resetBtn = document.getElementById('ach-reset-btn');
+      const closeBtn = document.getElementById('ach-close-btn');
+      if (!backdrop || !listEl) return;
+
+      const STORAGE_KEY = 'swe3tie_achievements';
+      const catalog = [
+        { id: 'floor_breaker', name: 'floor_breaker', desc: 'Scroll or swipe hard through the bottom floor.', hint: 'Nothing stops you past the last line — except the floor.' },
+        { id: 'heavy_impact', name: 'heavy_impact', desc: 'Smash through the floor using a card in gravity.', hint: 'Weight makes a louder argument than a finger.' },
+        { id: 'flashbanged', name: 'flashbanged', desc: 'Click "swe3tie" 5 times to trigger Light Mode.', hint: 'Five knocks wake a very bright mistake.' },
+        { id: 'shockwave', name: 'shockwave', desc: 'Hold empty background for 1.1s to fire a pulse.', hint: 'Stillness on empty space builds a quiet storm.' },
+        { id: 'gravity_kid', name: 'gravity_kid', desc: 'Activate the gravity physics playground.', hint: 'Ask the prompt for what keeps the moon close.' },
+        { id: 'night_owl', name: 'night_owl', desc: 'Turn on Blackout flashlight mode.', hint: 'Only one circle survives when the room forgets the sun.' }
+      ];
+
+      function load() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch { return {}; }
+      }
+
+      function save(data) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
+      }
+
+      function render() {
+        const unlocked = load();
+        const done = catalog.filter((a) => unlocked[a.id]).length;
+        if (countEl) countEl.textContent = `${done} / ${catalog.length}`;
+
+        // Sort unlocked achievements to the top (most recently unlocked first)
+        const sorted = catalog.slice().sort((a, b) => {
+          const ua = unlocked[a.id] || 0;
+          const ub = unlocked[b.id] || 0;
+          if (ua && !ub) return -1;
+          if (!ua && ub) return 1;
+          return ub - ua;
+        });
+
+        listEl.innerHTML = sorted
+          .map((a) => {
+            const ok = Boolean(unlocked[a.id]);
+            return `
+              <div class="ach-item${ok ? ' is-unlocked' : ''}">
+                <div class="ach-item-left">
+                  <span class="ach-name">${ok ? a.name : '???'}</span>
+                  <span class="ach-desc">${ok ? a.desc : a.hint}</span>
+                </div>
+                <span class="ach-badge">${ok ? 'Unlocked' : 'Locked'}</span>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function open() {
+        render();
+        backdrop.classList.add('is-open');
+        backdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      function close() {
+        backdrop.classList.remove('is-open');
+        backdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      window.__unlockAchievement = function (id) {
+        const data = load();
+        if (data[id]) return;
+        data[id] = Date.now();
+        save(data);
+        if (backdrop.classList.contains('is-open')) render();
+        setTimeout(() => {
+          if (window.__showToast) window.__showToast(id, 'UNLOCKED');
+        }, 260);
+      };
+
+      window.__openAchievements = open;
+
+      if (closeBtn) closeBtn.addEventListener('click', close);
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          save({});
+          render();
+          if (window.__showToast) window.__showToast('ACHIEVEMENTS RESET', 'SYSTEM');
+        });
+      }
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) close();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && backdrop.classList.contains('is-open')) close();
+      });
+    })();
+
+    // 14. Smooth Content-Only Page Transition (background stays continuous)
+    (function initPageTransition() {
+      function reveal() {
+        document.body.classList.remove('page-leaving');
+        requestAnimationFrame(() => document.body.classList.add('page-ready'));
+      }
+      reveal();
+      window.addEventListener('pageshow', reveal);
+
+      function navigate(url, originEvent) {
+        if (!url) return;
+        if (window.__saveBgState) window.__saveBgState();
+        document.body.classList.remove('page-ready');
+        document.body.classList.add('page-leaving');
+        if (url === 'newyear.html') {
+          let ov = document.getElementById('tet-transition');
+          if (!ov) {
+            const cornerSvg = (cls) =>
+              `<svg class="cal-corner ${cls}" viewBox="0 0 24 24" fill="none" aria-hidden="true">` +
+              `<path d="M1 23V5a4 4 0 0 1 4-4h18" stroke="#e6b86a" stroke-width="1.3"/>` +
+              `<path d="M5 19V7a2 2 0 0 1 2-2h12" stroke="rgba(230,184,106,0.5)" stroke-width="0.9"/>` +
+              `<rect x="1" y="1" width="3" height="3" fill="#e6b86a"/></svg>`;
+            const sheets = [
+              { d: '31', m: 'THÁNG 12', y: '2026', en: 'DEC', dow: 'Thứ Năm', lunar: '23/11 ÂL', canchi: 'Đinh Mão', tiet: 'Đông Chí', proverb: 'Giao thừa khép lại năm cũ' },
+              { d: '30', m: 'THÁNG 12', y: '2026', en: 'DEC', dow: 'Thứ Tư', lunar: '22/11 ÂL', canchi: 'Bính Dần', tiet: 'Đông Chí', proverb: 'Gác lại bộn bề, đón xuân sang' },
+              { d: '29', m: 'THÁNG 12', y: '2026', en: 'DEC', dow: 'Thứ Ba', lunar: '21/11 ÂL', canchi: 'Ất Sửu', tiet: 'Đông Chí', proverb: 'Chút nắng cuối đông, ấm lòng' },
+              { d: '28', m: 'THÁNG 12', y: '2026', en: 'DEC', dow: 'Thứ Hai', lunar: '20/11 ÂL', canchi: 'Giáp Tý', tiet: 'Đông Chí', proverb: 'Vạn sự khởi đầu nan' }
+            ];
+            ov = document.createElement('div');
+            ov.id = 'tet-transition';
+            ov.innerHTML =
+              '<div class="cal-scene">' +
+                '<div class="cal-shadow"></div>' +
+                '<div class="cal-board">' +
+                  '<div class="cal-board-back"></div>' +
+                  '<div class="cal-board-side"></div>' +
+                  '<div class="cal-board-bottom"></div>' +
+                  '<svg class="cal-cord" viewBox="0 0 60 32" fill="none" aria-hidden="true">' +
+                    '<path d="M30 30 L8 2 Q30 0 52 2 Z" stroke="#e6b86a" stroke-width="1.3" opacity="0.75"/>' +
+                    '<circle cx="30" cy="3" r="2.2" fill="#dc4c4c"/></svg>' +
+                  '<div class="cal-grommet"></div>' +
+                  cornerSvg('tl') + cornerSvg('tr') + cornerSvg('bl') + cornerSvg('br') +
+                  '<div class="cal-plate"><span class="cal-plate-main" id="cal-plate-main">❖ XUÂN ĐINH MÙI · 2027 ❖</span><span class="cal-plate-sub">LỊCH LỐC · VIỆT NAM</span></div>' +
+                  '<div class="cal-clamp"><span class="cal-screw"></span><span class="cal-clamp-ridge">SWE3TIE · 2027</span><span class="cal-screw"></span></div>' +
+                  '<div class="cal-pad">' +
+                    '<div class="cal-side"></div>' +
+                    '<div class="cal-bottom"></div>' +
+                    '<div class="cal-page is-final"><div class="cal-front">' +
+                      '<div class="cal-shimmer"></div>' +
+                      '<div class="cal-head"><span>THÁNG 01</span><b>2027</b><span>JAN</span></div>' +
+                      '<div class="cal-mid">' +
+                        '<div class="cal-col"><span class="cal-col-k">Can Chi</span><span class="cal-col-v gold">Mậu<br>Thìn</span><span class="cal-col-k">Hoàng đạo</span></div>' +
+                        '<div class="cal-center"><span class="cal-num">01</span><span class="cal-seal">TẾT</span></div>' +
+                        '<div class="cal-col is-right"><span class="cal-col-k">Tiết khí</span><span class="cal-col-v">Đông<br>Chí</span><span class="cal-col-k">UTC+7</span></div>' +
+                      '</div>' +
+                      '<div class="cal-bar"><span class="cal-dow">Thứ Sáu</span><span class="cal-lunar">24/11 ÂL</span></div>' +
+                      '<div class="cal-proverb">An khang thịnh vượng · Vạn sự như ý</div>' +
+                    '</div><div class="cal-backface"><span class="cal-ghost">01</span></div></div>' +
+                    sheets.map((s) =>
+                      `<div class="cal-page" data-d="${s.d}"><div class="cal-front">` +
+                      `<div class="cal-head"><span>${s.m}</span><b>${s.y}</b><span>${s.en}</span></div>` +
+                      `<div class="cal-mid">` +
+                        `<div class="cal-col"><span class="cal-col-k">Can Chi</span><span class="cal-col-v">${s.canchi.replace(' ', '<br>')}</span><span class="cal-col-k">Hoàng đạo</span></div>` +
+                        `<div class="cal-center"><span class="cal-num">${s.d}</span></div>` +
+                        `<div class="cal-col is-right"><span class="cal-col-k">Tiết khí</span><span class="cal-col-v">${s.tiet.replace(' ', '<br>')}</span><span class="cal-col-k">UTC+7</span></div>` +
+                      `</div>` +
+                      `<div class="cal-bar"><span class="cal-dow">${s.dow}</span><span class="cal-lunar">${s.lunar}</span></div>` +
+                      `<div class="cal-proverb">${s.proverb}</div>` +
+                      `</div><div class="cal-backface"><span class="cal-ghost">${s.d}</span></div></div>`
+                    ).join('') +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="cal-caption">Tết 2027</div>';
+            document.body.appendChild(ov);
+          }
+          void ov.offsetWidth;
+          ov.classList.add('is-on');
+          const pages = Array.from(ov.querySelectorAll('.cal-page[data-d]')).reverse();
+          pages.forEach((p, idx) => {
+            setTimeout(() => {
+              p.style.zIndex = String(20 - idx);
+              p.classList.add('is-flip');
+              if (idx === pages.length - 1) {
+                setTimeout(() => ov.classList.add('is-reveal'), 180);
+              }
+            }, 160 + idx * 185);
+          });
+          setTimeout(() => { window.location.href = url; }, 1220);
+          return;
+        }
+        setTimeout(() => { window.location.href = url; }, 190);
+      }
+
+      window.__navigateWithTransition = navigate;
+
+      document.querySelectorAll('a[href$=".html"]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          const href = link.getAttribute('href');
+          const cur = window.location.pathname.split('/').pop() || 'index.html';
+          if (href === cur) {
+            e.preventDefault();
+            return;
+          }
+          e.preventDefault();
+          navigate(href, e);
+        });
+      });
+    })();
+    // 15. Tab Title Easter Egg
+    (function initTabTitleEgg() {
+      const baseTitle = document.title;
+      const awayTitles = ['AFK — @swe3tie', 'come back :(', 'signal lost...'];
+      let backTimer = null;
+      document.addEventListener('visibilitychange', () => {
+        clearTimeout(backTimer);
+        if (document.hidden) {
+          document.title = awayTitles[Math.floor(Math.random() * awayTitles.length)];
+        } else {
+          document.title = 'welcome back — @swe3tie';
+          backTimer = setTimeout(() => { document.title = baseTitle; }, 1200);
         }
       });
     })();

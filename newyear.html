@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@swe3tie — Countdown 2027</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #070709;
+      --bg-surface: #0e0e11;
+      --bg-elevated: #15151a;
+
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-default: rgba(255, 255, 255, 0.16);
+      --border-strong: rgba(255, 255, 255, 0.34);
+
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --text-inverted: #070709;
+
+      /* Subtle Tết accent keeping monochrome technical base */
+      --tet-red: #dc4c4c;
+      --tet-red-soft: rgba(220, 76, 76, 0.16);
+      --tet-gold: #e6b86a;
+      --tet-gold-soft: rgba(230, 184, 106, 0.14);
+
+      --pattern-color: rgba(255, 255, 255, 0.08);
+      --pattern-size: 36px;
+
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --radius-control: 2px;
+      --nav-height: 56px;
+      --transition-fast: 140ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scrollbar-width: none; -ms-overflow-style: none; }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100svh;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -36px;
+      background-image:
+        linear-gradient(to right, var(--pattern-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--pattern-color) 1px, transparent 1px);
+      background-size: var(--pattern-size) var(--pattern-size);
+      pointer-events: none;
+      z-index: -1;
+      will-change: transform;
+      animation: grid-drift 10s linear infinite;
+      animation-delay: var(--grid-delay, 0s);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(220, 76, 76, 0.08) 0%, transparent 48%),
+        radial-gradient(circle at 25% 50%, transparent 0%, rgba(7, 7, 9, 0.72) 82%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes grid-drift {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(36px, 36px, 0); }
+    }
+
+    input, textarea { user-select: text; -webkit-user-select: text; }
+
+    /* === Custom Cursor (Tết vermilion & gold) === */
+    @media (pointer: fine) {
+      *, *::before, *::after { cursor: none !important; }
+      .cursor-dot, .cursor-ring {
+        position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; opacity: 0;
+        will-change: transform, width, height, opacity;
+      }
+      .cursor-dot { width: 5px; height: 5px; background-color: var(--tet-red); transform: translate(-50%, -50%); transition: opacity 160ms ease, background-color 160ms ease; }
+      .cursor-ring { width: 24px; height: 24px; border: 1px solid rgba(230, 184, 106, 0.85); border-radius: var(--radius-control); transform: translate(-50%, -50%); transition: border-color 160ms ease, background-color 160ms ease, opacity 160ms ease; }
+      .cursor-visible .cursor-dot, .cursor-visible .cursor-ring { opacity: 1; }
+      .cursor-hover .cursor-ring { border-color: var(--tet-gold); background-color: rgba(220, 76, 76, 0.12); }
+      .cursor-card .cursor-ring { border-color: var(--tet-gold); background-color: rgba(230, 184, 106, 0.06); }
+      .cursor-down .cursor-ring { border-color: var(--tet-red); background-color: rgba(220, 76, 76, 0.24); }
+    }
+    @media (pointer: coarse) { .cursor-dot, .cursor-ring { display: none; } }
+
+    #bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+    /* === Minimal geometric Tết lanterns (physics-driven) === */
+    .lantern {
+      position: fixed;
+      top: calc(var(--nav-height) - 2px);
+      z-index: 2;
+      pointer-events: none;
+      transform-origin: top center;
+      opacity: 0.78;
+      will-change: transform;
+    }
+    .lantern-left { left: clamp(14px, 5vw, 64px); }
+    .lantern-right { right: clamp(14px, 5vw, 64px); }
+    @media (max-width: 680px) {
+      .lantern { opacity: 0.5; }
+      .lantern-left { left: 8px; }
+      .lantern-right { right: 8px; }
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .sys-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* === Header === */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      height: var(--nav-height);
+      background-color: rgba(7, 7, 9, 0.72);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: transparent;
+      border: none;
+      padding: 0;
+      transition: transform 120ms ease;
+    }
+    .brand.is-tap { transform: scale(0.92); }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-control);
+      display: grid;
+      place-items: center;
+      background-color: var(--bg-surface);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .brand-mark img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+
+    nav { display: flex; align-items: center; gap: 18px; }
+    nav a {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+    nav a:hover, nav a.active { color: var(--text-primary); }
+    nav a[href="newyear.html"] {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border: 1px solid rgba(220, 76, 76, 0.55);
+      border-radius: var(--radius-control);
+      background-color: var(--tet-red-soft);
+      color: var(--tet-gold) !important;
+      box-shadow: 0 0 12px rgba(220, 76, 76, 0.16);
+    }
+    nav a[href="newyear.html"]::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--tet-red);
+      box-shadow: 0 0 6px rgba(220, 76, 76, 0.9);
+      animation: dot-pulse 1.8s ease-in-out infinite;
+    }
+
+    .cmd-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background-color: rgba(14, 14, 17, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+    .cmd-trigger:hover { color: var(--text-primary); border-color: var(--border-strong); background-color: var(--bg-elevated); }
+
+    /* === Main === */
+    main {
+      flex: 1;
+      padding-top: calc(var(--nav-height) + clamp(36px, 7vh, 68px));
+      padding-bottom: 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1), transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.page-ready main { opacity: 1; transform: translateY(0); }
+    body.page-leaving main { opacity: 0; transform: translateY(-10px); transition: opacity 180ms ease, transform 180ms ease; }
+    #tet-enter {
+      position: fixed; inset: 0; z-index: 9996; pointer-events: none;
+      background-color: #0b0708; opacity: 1; will-change: opacity;
+      display: grid; place-items: center;
+      font-family: var(--font-serif); font-style: italic; font-size: clamp(42px, 8vw, 88px);
+      color: #e6b86a; letter-spacing: 0.04em;
+      transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #tet-enter::after {
+      content: ""; position: absolute; inset: 0;
+      border-top: 2px solid rgba(220, 76, 76, 0.65);
+      border-bottom: 2px solid rgba(230, 184, 106, 0.45);
+      pointer-events: none;
+    }
+    #tet-enter.is-done { opacity: 0; }
+
+    .center-head {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 4px 10px;
+      border: 1px solid rgba(220, 76, 76, 0.35);
+      background-color: var(--tet-red-soft);
+      border-radius: var(--radius-control);
+    }
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--tet-red);
+      box-shadow: 0 0 8px rgba(220, 76, 76, 0.75);
+      animation: dot-pulse 2s ease-in-out infinite;
+    }
+    @keyframes dot-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .eyebrow .sys-label { color: var(--tet-gold); font-size: 10px; }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(44px, 7vw, 76px);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+      color: var(--text-primary);
+    }
+    h1 em { font-style: italic; color: var(--tet-red); }
+
+    .lead {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* === Switch Bar === */
+    .mode-bar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 24px 0 28px;
+    }
+    .mode-btn {
+      padding: 7px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background-color: rgba(14, 14, 17, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+    .mode-btn:hover { color: var(--text-primary); border-color: var(--border-strong); }
+    .mode-btn.is-active {
+      color: var(--text-primary);
+      border-color: rgba(220, 76, 76, 0.65);
+      background-color: var(--tet-red-soft);
+    }
+
+    /* === Countdown Grid === */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .unit-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: clamp(20px, 4vw, 34px) 12px;
+      background-color: rgba(14, 14, 17, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      overflow: hidden;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+    .unit-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--tet-red), var(--tet-gold), transparent);
+      opacity: 0.45;
+    }
+    .unit-card:hover {
+      border-color: rgba(230, 184, 106, 0.42);
+      background-color: rgba(21, 21, 26, 0.88);
+    }
+
+    .unit-value {
+      font-family: var(--font-mono);
+      font-size: clamp(36px, 6.2vw, 68px);
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .unit-card.is-sec .unit-value { color: var(--tet-gold); }
+
+    /* === Mode Switch Animation (GPU transform + opacity only) === */
+    .unit-value {
+      display: inline-block;
+      transition: opacity 150ms ease, transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+    .unit-card.is-swap .unit-value {
+      opacity: 0;
+      transform: translate3d(0, -10px, 0);
+    }
+    .unit-card.is-swap-in .unit-value {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+      transition: none;
+    }
+    #target-badge, #target-subtitle, #prog-label {
+      transition: opacity 150ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .is-meta-swap {
+      opacity: 0 !important;
+      transform: translate3d(0, -4px, 0);
+    }
+
+    /* === Digit Jump Animation (per-character, GPU-only) === */
+    .digit-char {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+    @keyframes digit-jump {
+      0% { transform: translate3d(0, 12px, 0) scale(0.96); opacity: 0.25; }
+      45% { transform: translate3d(0, -5px, 0) scale(1.04); opacity: 1; }
+      75% { transform: translate3d(0, 1.5px, 0) scale(0.995); }
+      100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+    }
+    .digit-char.is-tick {
+      animation: digit-jump 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .unit-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* === Progress Bar === */
+    .progress-card {
+      padding: 16px 20px;
+      background-color: rgba(14, 14, 17, 0.86);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      margin-bottom: 18px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background-color: rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-control);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--tet-red), var(--tet-gold));
+      transition: width 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* === Actions & Wish Box === */
+    .wish-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .wish-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background-color: rgba(14, 14, 17, 0.86);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+    }
+    .wish-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--tet-red);
+      padding: 2px 6px;
+      border: 1px solid rgba(220, 76, 76, 0.4);
+      background-color: var(--tet-red-soft);
+      border-radius: var(--radius-control);
+      flex-shrink: 0;
+    }
+    .wish-text {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-default);
+      background-color: rgba(14, 14, 17, 0.8);
+      color: var(--text-primary);
+      white-space: nowrap;
+      transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+    .btn:hover { border-color: var(--tet-gold); background-color: var(--tet-gold-soft); color: var(--tet-gold); }
+    .btn-primary {
+      border-color: rgba(220, 76, 76, 0.6);
+      background-color: var(--tet-red-soft);
+      color: var(--text-primary);
+    }
+    .btn-primary:hover { background-color: var(--tet-red); border-color: var(--tet-red); color: #ffffff; }
+
+    /* === Happy New Year Banner === */
+    .celebrate-banner {
+      display: none;
+      text-align: center;
+      padding: 28px 20px;
+      margin-bottom: 22px;
+      border: 1px solid rgba(230, 184, 106, 0.5);
+      background-color: rgba(220, 76, 76, 0.12);
+      border-radius: var(--radius-control);
+    }
+    .celebrate-banner.is-show { display: block; }
+    .celebrate-banner h2 {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 400;
+      margin: 0 0 6px;
+      color: var(--tet-gold);
+    }
+    .celebrate-banner p {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    /* === Footer === */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 20px 0 max(26px, env(safe-area-inset-bottom));
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-inner a { text-decoration: none; color: var(--text-secondary); transition: color var(--transition-fast); }
+    .footer-inner a:hover { color: var(--text-primary); }
+
+    /* === Toast === */
+    #toast {
+      position: fixed; right: 24px; bottom: 24px; z-index: 300;
+      display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px;
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em;
+      color: var(--text-primary); background-color: rgba(14, 14, 17, 0.94);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-control);
+      backdrop-filter: blur(8px); opacity: 0; transform: translateY(10px);
+      pointer-events: none; transition: opacity 200ms ease, transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #toast.is-show { opacity: 1; transform: translateY(0); }
+    #toast .toast-tag { color: var(--text-muted); }
+
+    /* === Flashbang Light Mode === */
+    #flashbang { position: fixed; inset: 0; z-index: 9998; background-color: #ffffff; opacity: 0; pointer-events: none; transition: opacity 3200ms cubic-bezier(0.22, 1, 0.36, 1); }
+    #flashbang.is-flash { opacity: 1; transition: none; }
+    #flashbang-text {
+      position: fixed; inset: 0; z-index: 9997; display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-serif); font-style: italic; font-size: clamp(56px, 11vw, 128px);
+      font-weight: 400; letter-spacing: 0.04em; color: #09090b; pointer-events: none;
+      opacity: 0; transform: scale(0.96); transition: opacity 0ms linear, transform 1800ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #flashbang-text.is-show { opacity: 1; transform: scale(1); }
+    #flashbang-text.is-out { opacity: 0; transform: scale(1.04); transition: opacity 1600ms ease, transform 1600ms ease; }
+
+    body.light-mode {
+      --bg-base: #ffffff; --bg-surface: #f4f4f5; --bg-elevated: #e4e4e7;
+      --border-subtle: rgba(9, 9, 11, 0.1); --border-default: rgba(9, 9, 11, 0.2); --border-strong: rgba(9, 9, 11, 0.42);
+      --text-primary: #09090b; --text-secondary: #3f3f46; --text-muted: #71717a; --text-inverted: #ffffff;
+      --tet-red: #c53030; --tet-red-soft: rgba(197, 48, 48, 0.09);
+      --tet-gold: #b7791f; --tet-gold-soft: rgba(183, 121, 31, 0.11);
+      --pattern-color: rgba(9, 9, 11, 0.08);
+    }
+    body.light-mode::before {
+      background:
+        radial-gradient(circle at 50% 10%, rgba(197, 48, 48, 0.07) 0%, transparent 48%),
+        radial-gradient(circle at 25% 50%, transparent 0%, rgba(255, 255, 255, 0.72) 82%);
+    }
+    body.light-mode header { background-color: rgba(255, 255, 255, 0.78); }
+    body.light-mode .unit-card, body.light-mode .progress-card, body.light-mode .wish-card, body.light-mode .mode-btn, body.light-mode .btn, body.light-mode #toast, body.light-mode .cmd-trigger {
+      background-color: rgba(255, 255, 255, 0.88);
+    }
+    body.light-mode .mode-btn.is-active { background-color: var(--tet-red-soft); }
+    body.light-mode .btn-primary { background-color: var(--tet-red-soft); }
+    body.light-mode .btn-primary:hover { background-color: var(--tet-red); color: #fff; }
+
+    /* === Command Palette === */
+    #cmd-backdrop {
+      position: fixed; inset: 0; z-index: 280; display: flex; align-items: flex-start; justify-content: center;
+      padding: clamp(64px, 14vh, 130px) 16px 24px; background-color: rgba(7, 7, 9, 0.62);
+      backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity 180ms ease;
+    }
+    #cmd-backdrop.is-open { opacity: 1; pointer-events: auto; }
+    .cmd-dialog {
+      width: 100%; max-width: 520px; background-color: rgba(14, 14, 17, 0.96);
+      border: 1px solid var(--border-default); border-radius: var(--radius-control);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55); overflow: hidden;
+      transform: translateY(-10px) scale(0.98); transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #cmd-backdrop.is-open .cmd-dialog { transform: translateY(0) scale(1); }
+    .cmd-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border-subtle); }
+    .cmd-prompt { font-family: var(--font-mono); font-size: 13px; color: var(--text-muted); }
+    #cmd-input { flex: 1; background: transparent; border: none; outline: none; color: var(--text-primary); font-family: var(--font-mono); font-size: 13px; }
+    .cmd-esc { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); padding: 2px 6px; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); }
+    #cmd-list { max-height: 300px; overflow-y: auto; padding: 6px; scrollbar-width: none; }
+    #cmd-list::-webkit-scrollbar { display: none; }
+    .cmd-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px;
+      background: transparent; border: 1px solid transparent; border-radius: var(--radius-control);
+      color: var(--text-secondary); font-family: var(--font-mono); font-size: 12px; text-align: left;
+    }
+    .cmd-item.is-active, .cmd-item:hover { background-color: rgba(244, 244, 245, 0.08); border-color: var(--border-subtle); color: var(--text-primary); }
+    .cmd-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .cmd-group { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); min-width: 44px; }
+    .cmd-hint { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+    .cmd-empty { padding: 20px 12px; text-align: center; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+    .cmd-foot { display: flex; justify-content: space-between; padding: 8px 14px; border-top: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+    body.light-mode #cmd-backdrop { background-color: rgba(255, 255, 255, 0.65); }
+    body.light-mode .cmd-dialog { background-color: rgba(255, 255, 255, 0.98); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.14); }
+    body.light-mode .cmd-item.is-active, body.light-mode .cmd-item:hover { background-color: rgba(9, 9, 11, 0.06); }
+
+    @media (max-width: 720px) {
+      .countdown-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .wish-row { grid-template-columns: 1fr; }
+      .action-btns { display: grid; grid-template-columns: 1fr 1fr; }
+      nav { gap: 10px; }
+      nav a { font-size: 10px; letter-spacing: 0.04em; }
+      .cmd-trigger { padding: 4px 6px; font-size: 9px; }
+      .cmd-hint { display: none; }
+      .container { padding: 0 16px; }
+      #toast { left: 16px; right: 16px; bottom: 16px; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div id="tet-enter" aria-hidden="true">Tết 2027</div>
+  <div id="flashbang" aria-hidden="true"></div>
+  <div id="flashbang-text" aria-hidden="true">FLASHBANG!</div>
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Minimal geometric hanging lanterns -->
+  <svg class="lantern lantern-left" width="38" height="110" viewBox="0 0 38 110" fill="none" aria-hidden="true">
+    <line x1="19" y1="0" x2="19" y2="28" stroke="#e6b86a" stroke-width="1" stroke-dasharray="2 2"/>
+    <rect x="13" y="28" width="12" height="4" fill="#e6b86a"/>
+    <rect x="6" y="32" width="26" height="34" rx="2" fill="rgba(220,76,76,0.16)" stroke="#dc4c4c" stroke-width="1.2"/>
+    <line x1="19" y1="32" x2="19" y2="66" stroke="rgba(230,184,106,0.5)" stroke-width="1"/>
+    <line x1="6" y1="49" x2="32" y2="49" stroke="rgba(230,184,106,0.45)" stroke-width="1"/>
+    <rect x="13" y="66" width="12" height="4" fill="#e6b86a"/>
+    <line x1="19" y1="70" x2="19" y2="96" stroke="#dc4c4c" stroke-width="1.2"/>
+    <rect x="17" y="96" width="4" height="6" fill="#e6b86a"/>
+  </svg>
+  <svg class="lantern lantern-right" width="38" height="128" viewBox="0 0 38 128" fill="none" aria-hidden="true">
+    <line x1="19" y1="0" x2="19" y2="46" stroke="#e6b86a" stroke-width="1" stroke-dasharray="2 2"/>
+    <rect x="13" y="46" width="12" height="4" fill="#e6b86a"/>
+    <rect x="6" y="50" width="26" height="34" rx="2" fill="rgba(220,76,76,0.16)" stroke="#dc4c4c" stroke-width="1.2"/>
+    <line x1="19" y1="50" x2="19" y2="84" stroke="rgba(230,184,106,0.5)" stroke-width="1"/>
+    <line x1="6" y1="67" x2="32" y2="67" stroke="rgba(230,184,106,0.45)" stroke-width="1"/>
+    <rect x="13" y="84" width="12" height="4" fill="#e6b86a"/>
+    <line x1="19" y1="88" x2="19" y2="114" stroke="#dc4c4c" stroke-width="1.2"/>
+    <rect x="17" y="114" width="4" height="6" fill="#e6b86a"/>
+  </svg>
+
+  <div class="shell">
+    <header>
+      <div class="container nav-inner">
+        <button type="button" class="brand" id="brand-egg-btn" aria-label="swe3tie">
+          <span class="brand-mark">
+            <img src="logo.png" alt="swe3tie" decoding="async" onerror="this.style.display='none'; this.parentElement.textContent='SW';" />
+          </span>
+          <span>swe3tie</span>
+        </button>
+        <nav>
+          <a href="index.html">Home</a>
+          <a href="projects.html">Projects</a>
+          <a href="uses.html">Uses</a>
+          <a href="newyear.html" class="active">Tết</a>
+          <a href="links.html">Links</a>
+          <button type="button" class="cmd-trigger" id="cmd-open-btn" aria-label="Open command palette">Ctrl K</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        <div class="center-head">
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span class="sys-label" id="target-badge">Countdown · 01/01/2027 (UTC+7)</span>
+          </div>
+          <h1>Chúc mừng <em>năm mới.</em></h1>
+          <p class="lead" id="target-subtitle">Đếm ngược tới thời khắc giao thừa Dương lịch 2027.</p>
+
+          <div class="mode-bar" role="group" aria-label="Chọn mốc đếm ngược">
+            <button type="button" class="mode-btn is-active" data-mode="solar">Dương lịch 2027</button>
+            <button type="button" class="mode-btn" data-mode="lunar">Tết Đinh Mùi (06/02)</button>
+          </div>
+        </div>
+
+        <div class="celebrate-banner" id="celebrate-banner">
+          <h2 id="celebrate-title">Chúc mừng năm mới 2027!</h2>
+          <p>An khang thịnh vượng · Vạn sự như ý · Code ít bug.</p>
+        </div>
+
+        <div class="countdown-grid" aria-live="polite">
+          <div class="unit-card">
+            <span class="unit-value" id="cd-days">00</span>
+            <span class="unit-label">Ngày</span>
+          </div>
+          <div class="unit-card">
+            <span class="unit-value" id="cd-hours">00</span>
+            <span class="unit-label">Giờ</span>
+          </div>
+          <div class="unit-card">
+            <span class="unit-value" id="cd-mins">00</span>
+            <span class="unit-label">Phút</span>
+          </div>
+          <div class="unit-card is-sec">
+            <span class="unit-value" id="cd-secs">00</span>
+            <span class="unit-label">Giây</span>
+          </div>
+        </div>
+
+        <div class="progress-card">
+          <div class="progress-top">
+            <span id="prog-label">Tiến độ năm 2026</span>
+            <span id="prog-pct">0.000%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="prog-fill"></div>
+          </div>
+        </div>
+
+        <div class="wish-row">
+          <div class="wish-card">
+            <span class="wish-tag">Lộc</span>
+            <span class="wish-text" id="wish-text">Bấm "Rút lộc" để nhận một lời chúc đầu năm.</span>
+          </div>
+          <div class="action-btns">
+            <button type="button" class="btn" id="wish-btn">Rút lộc</button>
+            <button type="button" class="btn btn-primary" id="firework-btn">Pháo hoa</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container footer-inner sys-label">
+        <a href="index.html">← Back to Home</a>
+        <span id="vn-time">--:--:-- UTC+7</span>
+        <span>© 2026 swe3tie</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="cmd-backdrop" aria-hidden="true">
+    <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="cmd-head">
+        <span class="cmd-prompt">&gt;</span>
+        <input type="text" id="cmd-input" placeholder="Type a command or search..." autocomplete="off" spellcheck="false" />
+        <span class="cmd-esc">ESC</span>
+      </div>
+      <div id="cmd-list" role="listbox"></div>
+      <div class="cmd-foot">
+        <span>↑↓ navigate · enter run</span>
+        <span>swe3tie</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Toast
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(val, tag = 'INFO') {
+      if (!toastEl) return;
+      toastEl.innerHTML = `<span class="toast-tag">[ ${tag} ]</span><span>${val}</span>`;
+      toastEl.classList.add('is-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2200);
+    }
+
+    // 2. Countdown logic (UTC+7 exact)
+    const MODES = {
+      solar: {
+        badge: 'Countdown · 01/01/2027 (UTC+7)',
+        subtitle: 'Đếm ngược tới thời khắc giao thừa Dương lịch 2027.',
+        target: new Date('2027-01-01T00:00:00+07:00').getTime(),
+        start: new Date('2026-01-01T00:00:00+07:00').getTime(),
+        progLabel: 'Tiến độ năm 2026',
+        doneTitle: 'Chúc mừng năm mới 2027!'
+      },
+      lunar: {
+        badge: 'Tết Nguyên Đán · 06/02/2027 (UTC+7)',
+        subtitle: 'Đếm ngược tới Mùng 1 Tết Đinh Mùi 2027.',
+        target: new Date('2027-02-06T00:00:00+07:00').getTime(),
+        start: new Date('2026-02-17T00:00:00+07:00').getTime(),
+        progLabel: 'Tiến độ năm Bính Ngọ',
+        doneTitle: 'Chúc mừng năm mới Đinh Mùi!'
+      }
+    };
+
+    let currentMode = 'solar';
+    let celebrated = false;
+    const daysEl = document.getElementById('cd-days');
+    const hoursEl = document.getElementById('cd-hours');
+    const minsEl = document.getElementById('cd-mins');
+    const secsEl = document.getElementById('cd-secs');
+    const badgeEl = document.getElementById('target-badge');
+    const subEl = document.getElementById('target-subtitle');
+    const progLabelEl = document.getElementById('prog-label');
+    const progPctEl = document.getElementById('prog-pct');
+    const progFillEl = document.getElementById('prog-fill');
+    const bannerEl = document.getElementById('celebrate-banner');
+    const bannerTitleEl = document.getElementById('celebrate-title');
+    const vnTimeEl = document.getElementById('vn-time');
+
+    const pad = (n) => String(n).padStart(2, '0');
+
+    function setDigit(el, next) {
+      if (!el) return;
+      const prev = el.dataset.val || el.textContent || '';
+      if (prev === next && el.children.length === next.length) return;
+      el.dataset.val = next;
+
+      const card = el.closest('.unit-card');
+      const skipAnim = !prev || (card && (card.classList.contains('is-swap') || card.classList.contains('is-swap-in')));
+
+      if (el.children.length !== next.length) {
+        el.innerHTML = next.split('').map((ch) => `<span class="digit-char">${ch}</span>`).join('');
+        return;
+      }
+
+      const prevPadded = prev.padStart(next.length, ' ');
+      for (let i = 0; i < next.length; i++) {
+        const span = el.children[i];
+        if (prevPadded[i] !== next[i]) {
+          span.textContent = next[i];
+          if (!skipAnim) {
+            span.classList.remove('is-tick');
+            void span.offsetWidth;
+            span.classList.add('is-tick');
+          }
+        }
+      }
+    }
+
+    function updateCountdown() {
+      const now = Date.now();
+      const vn = new Date(now + 7 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 19);
+      if (vnTimeEl) vnTimeEl.textContent = `${vn} UTC+7`;
+
+      const cfg = MODES[currentMode];
+      const diff = cfg.target - now;
+      const pct = Math.max(0, Math.min(100, ((now - cfg.start) / (cfg.target - cfg.start)) * 100));
+      progFillEl.style.width = `${pct.toFixed(3)}%`;
+      progPctEl.textContent = `${pct.toFixed(3)}%`;
+
+      if (diff <= 0) {
+        setDigit(daysEl, '00');
+        setDigit(hoursEl, '00');
+        setDigit(minsEl, '00');
+        setDigit(secsEl, '00');
+        bannerTitleEl.textContent = cfg.doneTitle;
+        bannerEl.classList.add('is-show');
+        if (!celebrated) {
+          celebrated = true;
+          launchFireworkSalvo();
+        }
+        return;
+      }
+
+      bannerEl.classList.remove('is-show');
+      const totalSec = Math.floor(diff / 1000);
+      setDigit(daysEl, pad(Math.floor(totalSec / 86400)));
+      setDigit(hoursEl, pad(Math.floor((totalSec % 86400) / 3600)));
+      setDigit(minsEl, pad(Math.floor((totalSec % 3600) / 60)));
+      setDigit(secsEl, pad(totalSec % 60));
+    }
+
+    let modeSwapTimer = null;
+    function setMode(mode) {
+      if (!MODES[mode] || mode === currentMode) return;
+      clearTimeout(modeSwapTimer);
+      document.querySelectorAll('.mode-btn').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.mode === mode);
+      });
+
+      const cards = Array.from(document.querySelectorAll('.countdown-grid .unit-card'));
+      const metas = [badgeEl, subEl, progLabelEl].filter(Boolean);
+      cards.forEach((c) => { c.classList.remove('is-swap-in'); c.classList.add('is-swap'); });
+      metas.forEach((el) => el.classList.add('is-meta-swap'));
+
+      // Gentle breeze nudge on lanterns when switching mode
+      if (typeof lanternEls !== 'undefined' && Array.isArray(lanternEls)) {
+        const dir = mode === 'lunar' ? 1 : -1;
+        lanternEls.forEach((L, i) => {
+          L.vel += (i === 0 ? dir : -dir) * 2.4;
+          L.hitFlash = 0.7;
+        });
+      }
+
+      modeSwapTimer = setTimeout(() => {
+        currentMode = mode;
+        celebrated = false;
+        const cfg = MODES[mode];
+        badgeEl.textContent = cfg.badge;
+        subEl.textContent = cfg.subtitle;
+        progLabelEl.textContent = cfg.progLabel;
+        updateCountdown();
+
+        metas.forEach((el) => el.classList.remove('is-meta-swap'));
+        cards.forEach((c) => { c.classList.remove('is-swap'); c.classList.add('is-swap-in'); });
+        requestAnimationFrame(() => {
+          cards.forEach((c, i) => {
+            setTimeout(() => c.classList.remove('is-swap-in'), i * 40);
+          });
+        });
+      }, 150);
+    }
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // 3. Random Wishes ("Rút lộc")
+    const WISHES = [
+      'Năm mới deploy phát ăn ngay, không rollback nửa đêm.',
+      'An khang thịnh vượng — ví dày, ngủ ngon, deadline nhẹ.',
+      'Code sạch không bug, server uptime 99.99%, ping luôn xanh.',
+      'Vạn sự như ý — mọi dự án side-project đều ship được.',
+      'Chúc một năm nhiều cảm hứng, ít lỗi syntax và thật nhiều sức khỏe.',
+      'Đinh Mùi hanh thông — build pass xanh mướt từ lần đầu.'
+    ];
+    let lastWishIdx = -1;
+    const wishTextEl = document.getElementById('wish-text');
+    document.getElementById('wish-btn').addEventListener('click', () => {
+      let idx;
+      do { idx = Math.floor(Math.random() * WISHES.length); } while (idx === lastWishIdx && WISHES.length > 1);
+      lastWishIdx = idx;
+      wishTextEl.textContent = WISHES[idx];
+      showToast('Đã rút 1 quẻ đầu năm', 'LỘC');
+    });
+
+    // 4. Cursor + subtle wiggle
+    const cursorDot = document.getElementById('cursor-dot'), cursorRing = document.getElementById('cursor-ring');
+    let mouseX = -9999, mouseY = -9999, ringX = -9999, ringY = -9999, cursorInitialized = false;
+    if (window.matchMedia('(pointer: fine)').matches && cursorDot && cursorRing) {
+      let ringW = 24, ringH = 24, ringRot = 0, rotVel = 0, cardX = 0, cardY = 0, lastMX = -9999, lastMY = -9999, activeCard = null, isHover = false, isDown = false;
+      const cardSel = '.unit-card, .mode-btn, .btn, .cmd-trigger';
+      function setActiveCard(el) {
+        if (activeCard && activeCard !== el) { activeCard.style.transform = ''; activeCard.style.borderColor = ''; }
+        activeCard = el; cardX = 0; cardY = 0;
+        if (el) { el.style.borderColor = 'transparent'; document.body.classList.add('cursor-card'); }
+        else document.body.classList.remove('cursor-card');
+      }
+      window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX; mouseY = e.clientY;
+        if (!cursorInitialized) { ringX = mouseX; ringY = mouseY; cursorInitialized = true; document.body.classList.add('cursor-visible'); }
+        cursorDot.style.left = `${mouseX}px`; cursorDot.style.top = `${mouseY}px`;
+      });
+      window.addEventListener('mouseleave', () => document.body.classList.remove('cursor-visible'));
+      window.addEventListener('mouseenter', () => { if (cursorInitialized) document.body.classList.add('cursor-visible'); });
+      window.addEventListener('mousedown', () => { isDown = true; document.body.classList.add('cursor-down'); });
+      window.addEventListener('mouseup', () => { isDown = false; document.body.classList.remove('cursor-down'); });
+      document.querySelectorAll('a, button, .unit-card').forEach((el) => {
+        const isCard = el.matches(cardSel);
+        el.addEventListener('mouseenter', () => { isHover = true; document.body.classList.add('cursor-hover'); if (isCard) setActiveCard(el); });
+        el.addEventListener('mouseleave', (e) => {
+          if (isCard) {
+            el.style.transform = ''; el.style.borderColor = '';
+            if (activeCard === el) {
+              const rel = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(cardSel) : null;
+              if (rel) { setActiveCard(rel); isHover = true; document.body.classList.add('cursor-hover'); return; }
+              setActiveCard(null);
+            }
+          }
+          isHover = false; document.body.classList.remove('cursor-hover');
+        });
+      });
+      (function animateCursor() {
+        if (cursorInitialized) {
+          const mvx = lastMX === -9999 ? 0 : mouseX - lastMX, mvy = lastMY === -9999 ? 0 : mouseY - lastMY;
+          lastMX = mouseX; lastMY = mouseY;
+          let tx = mouseX, ty = mouseY, tw = isDown ? 18 : (isHover ? 40 : 24), th = tw, tr = 0, tcx = 0, tcy = 0;
+          if (activeCard) {
+            const r = activeCard.getBoundingClientRect();
+            const nw = activeCard.offsetWidth, nh = activeCard.offsetHeight;
+            const bcx = r.left + r.width / 2 - cardX, bcy = r.top + r.height / 2 - cardY;
+            const nx = nw ? Math.max(-1, Math.min(1, (mouseX - bcx) / (nw / 2))) : 0;
+            const ny = nh ? Math.max(-1, Math.min(1, (mouseY - bcy) / (nh / 2))) : 0;
+            tcx = nx * 2.5 + mvx * 0.08; tcy = ny * 2.5 + mvy * 0.08;
+            tr = Math.max(-1.1, Math.min(1.1, mvx * 0.05 + nx * ny * 0.45));
+            cardX += (tcx - cardX) * 0.2; cardY += (tcy - cardY) * 0.2;
+            tx = bcx + cardX; ty = bcy + cardY; tw = nw; th = nh;
+          }
+          rotVel += (tr - ringRot) * 0.22; rotVel *= 0.62; ringRot += rotVel;
+          if (activeCard && (Math.abs(tcx - cardX) > 0.01 || Math.abs(tcy - cardY) > 0.01 || Math.abs(tr - ringRot) > 0.01 || Math.abs(rotVel) > 0.01)) {
+            activeCard.style.transform = `translate3d(${cardX.toFixed(2)}px, ${cardY.toFixed(2)}px, 0) rotate(${ringRot.toFixed(2)}deg)`;
+          }
+          const lp = activeCard ? 0.34 : 0.18, ls = activeCard ? 0.28 : 0.24;
+          const px = ringX, py = ringY, pw = ringW, ph = ringH;
+          ringX += (tx - ringX) * lp; ringY += (ty - ringY) * lp; ringW += (tw - ringW) * ls; ringH += (th - ringH) * ls;
+          if (Math.abs(ringX - px) > 0.01 || Math.abs(ringY - py) > 0.01 || Math.abs(ringW - pw) > 0.01 || Math.abs(ringH - ph) > 0.01) {
+            cursorRing.style.left = `${ringX.toFixed(2)}px`; cursorRing.style.top = `${ringY.toFixed(2)}px`;
+            cursorRing.style.width = `${ringW.toFixed(2)}px`; cursorRing.style.height = `${ringH.toFixed(2)}px`;
+            cursorRing.style.transform = `translate(-50%, -50%) rotate(${ringRot.toFixed(2)}deg)`;
+          }
+        }
+        requestAnimationFrame(animateCursor);
+      })();
+    }
+
+    // 5. Seamless Background Canvas + Tết falling petals & fireworks
+    const canvas = document.getElementById('bg-canvas'), ctx = canvas.getContext('2d');
+    const BG_KEY = 'swe3tie_bg_state';
+    const mouse = { x: -9999, y: -9999 };
+    window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+    let scanY = 0;
+    let rings = [{ r: 0, maxR: 520 }, { r: 260, maxR: 520 }];
+    let nodes = [];
+    let petals = [];
+    let sparks = [];
+    let shockwaves = [];
+    const hold = { active: false, x: 0, y: 0, start: 0 };
+
+    // Physics state for hanging lanterns
+    const lanternEls = [
+      { el: document.querySelector('.lantern-left'), angle: -2.4, vel: 0, phase: 0 },
+      { el: document.querySelector('.lantern-right'), angle: 2.1, vel: 0, phase: 1.9 }
+    ];
+
+    function startHold(x, y) {
+      hold.active = true;
+      hold.x = x;
+      hold.y = y;
+      hold.start = performance.now();
+    }
+    function endHold() { hold.active = false; }
+
+    window.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || window.__paletteOpen) return;
+      if (e.target && e.target.closest && e.target.closest('a, button, input, textarea, header, .cmd-dialog')) return;
+      startHold(e.clientX, e.clientY);
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (hold.active) { hold.x = e.clientX; hold.y = e.clientY; }
+    });
+    window.addEventListener('pointerup', endHold);
+    window.addEventListener('pointercancel', endHold);
+
+    function fireShockwave(hx, hy) {
+      const maxR = Math.max(canvas.width, canvas.height) * 0.58;
+      shockwaves.push({ x: hx, y: hy, r: 8, maxR, alpha: 0.9 });
+      // Push Tết blossom nodes outward
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        const dx = a.x - hx, dy = a.y - hy, d = Math.hypot(dx, dy);
+        if (d > 0 && d < 520) {
+          const f = (1 - d / 520) * 14 + 3;
+          a.bvx = (a.bvx || 0) + (dx / d) * f;
+          a.bvy = (a.bvy || 0) + (dy / d) * f;
+        }
+      }
+      // Push falling petals outward
+      for (let i = 0; i < petals.length; i++) {
+        const p = petals[i];
+        const dx = p.x - hx, dy = p.y - hy, d = Math.hypot(dx, dy);
+        if (d > 0 && d < 360) {
+          const f = (1 - d / 360) * 6 + 1.5;
+          p.vx += (dx / d) * f * 0.45;
+          p.vy += (dy / d) * f * 0.35;
+        }
+      }
+      // Swing hanging lanterns!
+      lanternEls.forEach((L) => {
+        if (!L.el) return;
+        const r = L.el.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height * 0.55;
+        const dx = cx - hx;
+        const dy = cy - hy;
+        const dist = Math.hypot(dx, dy) || 1;
+        const power = Math.max(0.25, 1 - dist / Math.max(canvas.width, 650));
+        const dir = dx >= 0 ? -1 : 1; // torque swings lantern body outward from blast
+        L.vel += dir * (5.2 + power * 9.5);
+        L.hitFlash = 1;
+      });
+    }
+
+    function spawnPetals() {
+      const count = Math.min(28, Math.max(14, Math.floor(canvas.width / 56)));
+      petals = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.35) * 0.45,
+        vy: 0.45 + Math.random() * 0.85,
+        size: 3 + Math.random() * 3.5,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.03,
+        type: Math.random() < 0.55 ? 'red' : (Math.random() < 0.8 ? 'gold' : 'mono')
+      }));
+    }
+
+    function launchFirework(x, y) {
+      const palette = ['#dc4c4c', '#e6b86a', '#f4f4f5', '#f28b82'];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+        const spd = 1.6 + Math.random() * 3.8;
+        sparks.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, decay: 0.012 + Math.random() * 0.01, color });
+      }
+    }
+
+    function launchFireworkSalvo() {
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+          launchFirework(canvas.width * (0.18 + Math.random() * 0.64), canvas.height * (0.16 + Math.random() * 0.34));
+        }, i * 280);
+      }
+    }
+
+    document.getElementById('firework-btn').addEventListener('click', () => {
+      launchFireworkSalvo();
+      showToast('Chúc mừng năm mới!', 'PHÁO HOA');
+    });
+
+    function initCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      let saved = null;
+      try {
+        const raw = sessionStorage.getItem(BG_KEY);
+        if (raw) { const p = JSON.parse(raw); if (Date.now() - p.ts < 8000) saved = p; }
+      } catch {}
+      if (saved) {
+        if (saved.lightMode) document.body.classList.add('light-mode');
+        const f = Math.max(0, Math.min(45, (Date.now() - (saved.ts || Date.now())) / 16.667));
+        if (Number.isFinite(saved.scanY)) scanY = (saved.scanY + f * 1.2) % Math.max(1, canvas.height);
+        const maxR = Math.max(canvas.width, canvas.height) * 0.45;
+        if (Array.isArray(saved.rings) && saved.rings.length) {
+          const validRings = saved.rings.map((r) => (typeof r === 'number' ? r : r?.r)).filter((r) => Number.isFinite(r));
+          if (validRings.length) rings = validRings.map((r) => ({ r: (r + f * 0.9) % maxR, maxR }));
+        }
+        if (Array.isArray(saved.nodes) && saved.nodes.length) {
+          const validNodes = saved.nodes.filter((n) => n && Number.isFinite(n.x) && Number.isFinite(n.y));
+          if (validNodes.length) {
+            nodes = validNodes.map((n) => ({
+              x: Math.min(canvas.width, Math.max(0, n.x + (Number.isFinite(n.vx) ? n.vx : 0) * f)),
+              y: Math.min(canvas.height, Math.max(0, n.y + (Number.isFinite(n.vy) ? n.vy : 0) * f)),
+              vx: Number.isFinite(n.vx) ? n.vx : (Math.random() - 0.5) * 0.28,
+              vy: Number.isFinite(n.vy) ? n.vy : (Math.random() - 0.5) * 0.28,
+              size: Number.isFinite(n.size) ? n.size : 5,
+              phase: Number.isFinite(n.phase) ? n.phase + f * 0.02 : Math.random() * Math.PI * 2,
+              speed: Number.isFinite(n.speed) ? n.speed : 0.02,
+              depth: Number.isFinite(n.depth) ? n.depth : 0.7
+            }));
+          }
+        }
+      }
+      if (!nodes.length) {
+        const cnt = Math.min(34, Math.max(16, Math.floor((canvas.width * canvas.height) / 48000)));
+        nodes = Array.from({ length: cnt }, () => ({
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28,
+          size: 4 + Math.random() * 4, phase: Math.random() * Math.PI * 2,
+          speed: 0.015 + Math.random() * 0.02, depth: 0.4 + Math.random() * 0.6
+        }));
+      }
+      spawnPetals();
+    }
+
+    window.__saveBgState = function () {
+      try {
+        const prevDelay = Math.abs(parseFloat(document.body.style.getPropertyValue('--grid-delay')) || 0);
+        const gridPhase = ((prevDelay + (performance.now() / 1000) % 10) % 10) / 10;
+        sessionStorage.setItem(BG_KEY, JSON.stringify({
+          ts: Date.now(), scanY,
+          rings: rings.map((r) => r.r),
+          nodes: nodes.map((n) => ({
+            x: n.x, y: n.y, vx: n.vx, vy: n.vy, size: n.size, phase: n.phase, speed: n.speed || 0.02, depth: n.depth || 0.7
+          })),
+          gridPhase,
+          lightMode: document.body.classList.contains('light-mode')
+        }));
+      } catch {}
+    };
+    window.addEventListener('pagehide', window.__saveBgState);
+    window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; spawnPetals(); });
+
+    function draw() {
+      if (document.hidden) { requestAnimationFrame(draw); return; }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isLight = document.body.classList.contains('light-mode');
+      const rgb = isLight ? '9, 9, 11' : '244, 244, 245';
+
+      // Scanline
+      scanY = (scanY + 1.2) % canvas.height;
+      const sg = ctx.createLinearGradient(0, scanY - 90, 0, scanY);
+      sg.addColorStop(0, `rgba(${rgb}, 0)`);
+      sg.addColorStop(1, `rgba(${rgb}, ${isLight ? 0.05 : 0.08})`);
+      ctx.fillStyle = sg; ctx.fillRect(0, scanY - 90, canvas.width, 90);
+
+      // Radar rings
+      const cx = canvas.width * 0.5, cy = canvas.height * 0.42;
+      rings.forEach((ring) => {
+        ring.r += 0.9; if (ring.r > ring.maxR) ring.r = 0;
+        const a = (1 - ring.r / ring.maxR) * (isLight ? 0.14 : 0.2);
+        ctx.strokeStyle = `rgba(${rgb}, ${a.toFixed(3)})`;
+        ctx.setLineDash([4, 8]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(cx, cy, ring.r, 0, Math.PI * 2); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // Hold charge ring & shockwaves
+      if (hold.active) {
+        const p = Math.min(1, (performance.now() - hold.start) / 1100);
+        ctx.strokeStyle = isLight ? `rgba(197, 48, 48, ${(0.35 + p * 0.55).toFixed(3)})` : `rgba(230, 184, 106, ${(0.25 + p * 0.65).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(hold.x, hold.y, 16 + p * 34, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2);
+        ctx.stroke();
+        if (p >= 1) {
+          fireShockwave(hold.x, hold.y);
+          hold.active = false;
+        }
+      }
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += 16;
+        sw.alpha *= 0.94;
+        if (sw.r > sw.maxR || sw.alpha < 0.02) { shockwaves.splice(i, 1); continue; }
+        ctx.strokeStyle = isLight ? `rgba(197, 48, 48, ${sw.alpha.toFixed(3)})` : `rgba(230, 184, 106, ${sw.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Network nodes as minimal Tết 4-petal blossoms (exact same positions!)
+      ctx.lineWidth = 1;
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        if (a.bvx || a.bvy) {
+          a.x += a.bvx; a.y += a.bvy;
+          a.bvx *= 0.93; a.bvy *= 0.93;
+          if (Math.abs(a.bvx) < 0.02) a.bvx = 0;
+          if (Math.abs(a.bvy) < 0.02) a.bvy = 0;
+        }
+        a.x += a.vx; a.y += a.vy; a.phase += (a.speed || 0.02);
+        if (a.x < 0 || a.x > canvas.width) a.vx *= -1;
+        if (a.y < 0 || a.y > canvas.height) a.vy *= -1;
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+          if (d2 < 25600) {
+            ctx.strokeStyle = isLight
+              ? `rgba(197, 48, 48, ${((1 - Math.sqrt(d2) / 160) * 0.14).toFixed(3)})`
+              : `rgba(230, 184, 106, ${((1 - Math.sqrt(d2) / 160) * 0.15).toFixed(3)})`;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+        const mdx = a.x - mouse.x, mdy = a.y - mouse.y, md2 = mdx * mdx + mdy * mdy;
+        if (md2 < 36100) {
+          ctx.strokeStyle = isLight
+            ? `rgba(197, 48, 48, ${((1 - Math.sqrt(md2) / 190) * 0.28).toFixed(3)})`
+            : `rgba(220, 76, 76, ${((1 - Math.sqrt(md2) / 190) * 0.34).toFixed(3)})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        }
+        // Minimal Tết blossom / diamond motif (no save/restore/translate/rotate overhead!)
+        const pulse = 0.38 + (Math.sin(a.phase) + 1) * 0.24;
+        const isGold = (i % 3 === 0);
+        const col = isGold
+          ? (isLight ? `rgba(183, 121, 31, ${pulse.toFixed(2)})` : `rgba(230, 184, 106, ${pulse.toFixed(2)})`)
+          : (isLight ? `rgba(197, 48, 48, ${pulse.toFixed(2)})` : `rgba(220, 76, 76, ${pulse.toFixed(2)})`);
+        const s = a.size;
+        const rot = a.phase * 0.35;
+        const cr = Math.cos(rot) * s, sr = Math.sin(rot) * s;
+        const c2 = Math.cos(rot + 0.7854) * s * 0.6, s2 = Math.sin(rot + 0.7854) * s * 0.6;
+        const ax = a.x, ay = a.y;
+        ctx.strokeStyle = col;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(ax + cr, ay + sr);
+        ctx.lineTo(ax + c2, ay + s2);
+        ctx.lineTo(ax - sr, ay + cr);
+        ctx.lineTo(ax - s2, ay + c2);
+        ctx.lineTo(ax - cr, ay - sr);
+        ctx.lineTo(ax - c2, ay - s2);
+        ctx.lineTo(ax + sr, ay - cr);
+        ctx.lineTo(ax + s2, ay - c2);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.fillRect(ax - 1, ay - 1, 2, 2);
+      }
+
+      // Update lantern pendulum physics (GPU transform + opacity only — no expensive drop-shadow filter!)
+      const isMob = canvas.width <= 680;
+      for (let k = 0; k < lanternEls.length; k++) {
+        const L = lanternEls[k];
+        if (!L.el) continue;
+        L.phase += 0.022;
+        L.vel += (-L.angle * 0.032) + Math.sin(L.phase) * 0.04;
+        L.vel *= 0.945;
+        L.angle += L.vel;
+        if (L.angle > 42) L.angle = 42;
+        else if (L.angle < -42) L.angle = -42;
+        if (Math.abs(L.angle - (L.lastAngle || 0)) > 0.03) {
+          L.lastAngle = L.angle;
+          L.el.style.transform = isMob
+            ? `scale(0.8) rotate(${L.angle.toFixed(2)}deg)`
+            : `rotate(${L.angle.toFixed(2)}deg)`;
+        }
+        if (L.hitFlash > 0) {
+          L.hitFlash = Math.max(0, L.hitFlash - 0.04);
+          L.el.style.opacity = (isMob ? 0.5 : 0.78) + L.hitFlash * 0.22;
+        }
+      }
+
+      // Falling Tết petals (batched — zero save/restore overhead!)
+      const redFill = isLight ? 'rgba(197, 48, 48, 0.55)' : 'rgba(220, 76, 76, 0.55)';
+      const goldFill = isLight ? 'rgba(183, 121, 31, 0.5)' : 'rgba(230, 184, 106, 0.52)';
+      const monoFill = `rgba(${rgb}, 0.22)`;
+      for (let i = 0; i < petals.length; i++) {
+        const p = petals[i];
+        p.x += p.vx + Math.sin(p.rot * 1.4) * 0.22;
+        p.y += p.vy;
+        p.rot += p.vr;
+        if (p.y > canvas.height + 10) { p.y = -10; p.x = Math.random() * canvas.width; }
+        if (p.x > canvas.width + 10) p.x = -10;
+        if (p.x < -10) p.x = canvas.width + 10;
+
+        ctx.fillStyle = p.type === 'red' ? redFill : (p.type === 'gold' ? goldFill : monoFill);
+        const hs = p.size * 0.5;
+        ctx.fillRect(p.x - hs, p.y - hs, p.size, p.size * 0.72);
+      }
+
+      // Fireworks sparks
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx; s.y += s.vy; s.vy += 0.045; s.vx *= 0.985; s.vy *= 0.985; s.life -= s.decay;
+        if (s.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = s.life;
+        ctx.fillStyle = s.color;
+        ctx.fillRect(s.x - 1.5, s.y - 1.5, 3, 3);
+      }
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(draw);
+    }
+    initCanvas();
+    draw();
+
+    // 6. Flashbang Light Mode
+    (function initFlashbang() {
+      const btn = document.getElementById('brand-egg-btn'), fEl = document.getElementById('flashbang'), tEl = document.getElementById('flashbang-text');
+      if (!btn) return;
+      const audio = new Audio('flashbang.mp3'); audio.preload = 'auto'; audio.volume = 0.7;
+      let taps = 0, tm = null;
+      btn.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        taps++; btn.classList.remove('is-tap'); void btn.offsetWidth; btn.classList.add('is-tap');
+        setTimeout(() => btn.classList.remove('is-tap'), 120); clearTimeout(tm);
+        if (taps >= 5) {
+          taps = 0;
+          if (!document.body.classList.contains('light-mode')) {
+            try { audio.currentTime = 0; audio.play().catch(() => {}); } catch {}
+            tEl.classList.remove('is-show', 'is-out'); tEl.classList.add('is-show');
+            fEl.classList.add('is-flash'); document.body.classList.add('light-mode'); showToast('LIGHT MODE', 'FLASHBANG');
+            setTimeout(() => fEl.classList.remove('is-flash'), 600);
+            setTimeout(() => { tEl.classList.remove('is-show'); tEl.classList.add('is-out'); }, 2600);
+          } else { tEl.classList.remove('is-show', 'is-out'); document.body.classList.remove('light-mode'); showToast('DARK MODE', 'MODE'); }
+        } else tm = setTimeout(() => { taps = 0; }, 1400);
+      });
+    })();
+
+    // 7. Content-only Page Transition
+    (function initPageTransition() {
+      function reveal() {
+        document.body.classList.remove('page-leaving');
+        requestAnimationFrame(() => {
+          document.body.classList.add('page-ready');
+          const enter = document.getElementById('tet-enter');
+          if (enter) {
+            enter.classList.add('is-done');
+            setTimeout(() => enter.remove(), 320);
+          }
+        });
+      }
+      reveal(); window.addEventListener('pageshow', reveal);
+      function navigate(url) {
+        if (!url) return;
+        if (window.__saveBgState) window.__saveBgState();
+        document.body.classList.remove('page-ready'); document.body.classList.add('page-leaving');
+        setTimeout(() => { window.location.href = url; }, 190);
+      }
+      window.__navigateWithTransition = navigate;
+      document.querySelectorAll('a[href$=".html"]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          const href = link.getAttribute('href'), cur = window.location.pathname.split('/').pop() || 'newyear.html';
+          if (href === cur) { e.preventDefault(); return; }
+          e.preventDefault(); navigate(href);
+        });
+      });
+    })();
+
+    // 8. Command Palette
+    (function initCommandPalette() {
+      const backdrop = document.getElementById('cmd-backdrop'), input = document.getElementById('cmd-input'), listEl = document.getElementById('cmd-list'), openBtn = document.getElementById('cmd-open-btn');
+      if (!backdrop || !input || !listEl) return;
+      const nav = (u) => () => window.__navigateWithTransition ? window.__navigateWithTransition(u) : (window.location.href = u);
+      const commands = [
+        { group: 'Nav', label: 'Go to Home', hint: 'index.html', keywords: 'home main', run: nav('index.html') },
+        { group: 'Nav', label: 'Open Projects', hint: 'projects.html', keywords: 'projects work', run: nav('projects.html') },
+        { group: 'Nav', label: 'Open Uses', hint: 'uses.html', keywords: 'uses gear setup', run: nav('uses.html') },
+        { group: 'Nav', label: 'Open Links', hint: 'links.html', keywords: 'links bio', run: nav('links.html') },
+        { group: 'Tết', label: 'Countdown Dương lịch 2027', hint: '01/01/2027', keywords: 'solar new year', run: () => setMode('solar') },
+        { group: 'Tết', label: 'Countdown Tết Đinh Mùi', hint: '06/02/2027', keywords: 'lunar tet am lich', run: () => setMode('lunar') },
+        { group: 'Tết', label: 'Launch Fireworks', hint: 'Pháo hoa', keywords: 'fireworks celebrate', run: () => { launchFireworkSalvo(); showToast('Chúc mừng năm mới!', 'PHÁO HOA'); } }
+      ];
+      let filtered = commands.slice(), activeIdx = 0;
+      function render() {
+        const q = input.value.trim().toLowerCase();
+        filtered = q ? commands.filter((c) => `${c.group} ${c.label} ${c.hint} ${c.keywords}`.toLowerCase().includes(q)) : commands.slice();
+        if (activeIdx >= filtered.length) activeIdx = Math.max(0, filtered.length - 1);
+        if (!filtered.length) { listEl.innerHTML = '<div class="cmd-empty">No matching command.</div>'; return; }
+        listEl.innerHTML = filtered.map((c, i) => `<button type="button" class="cmd-item${i === activeIdx ? ' is-active' : ''}" data-idx="${i}"><span class="cmd-item-left"><span class="cmd-group">${c.group}</span><span>${c.label}</span></span><span class="cmd-hint">${c.hint}</span></button>`).join('');
+        listEl.querySelectorAll('.cmd-item').forEach((btn) => {
+          btn.addEventListener('mouseenter', () => { activeIdx = Number(btn.dataset.idx); listEl.querySelectorAll('.cmd-item').forEach((b, j) => b.classList.toggle('is-active', j === activeIdx)); });
+          btn.addEventListener('click', () => { const c = filtered[Number(btn.dataset.idx)]; close(); if (c) c.run(); });
+        });
+      }
+      function open() { window.__paletteOpen = true; backdrop.classList.add('is-open'); backdrop.setAttribute('aria-hidden', 'false'); input.value = ''; activeIdx = 0; render(); setTimeout(() => input.focus(), 20); }
+      function close() { window.__paletteOpen = false; backdrop.classList.remove('is-open'); backdrop.setAttribute('aria-hidden', 'true'); input.blur(); }
+      if (openBtn) openBtn.addEventListener('click', open);
+      backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+      input.addEventListener('input', () => { activeIdx = 0; render(); });
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); window.__paletteOpen ? close() : open(); return; }
+        if (!window.__paletteOpen) return;
+        if (e.key === 'Escape') { e.preventDefault(); close(); }
+        else if (e.key === 'ArrowDown' && filtered.length) { e.preventDefault(); activeIdx = (activeIdx + 1) % filtered.length; render(); }
+        else if (e.key === 'ArrowUp' && filtered.length) { e.preventDefault(); activeIdx = (activeIdx - 1 + filtered.length) % filtered.length; render(); }
+        else if (e.key === 'Enter') { e.preventDefault(); const c = filtered[activeIdx]; close(); if (c) c.run(); }
+      });
+    })();
+
+    // 9. Tab Title Easter Egg
+    (function initTabTitleEgg() {
+      const baseTitle = document.title;
+      const awayTitles = ['AFK — @swe3tie', 'come back :(', 'signal lost...'];
+      let backTimer = null;
+      document.addEventListener('visibilitychange', () => {
+        clearTimeout(backTimer);
+        if (document.hidden) document.title = awayTitles[Math.floor(Math.random() * awayTitles.length)];
+        else { document.title = 'welcome back — @swe3tie'; backTimer = setTimeout(() => { document.title = baseTitle; }, 1200); }
+      });
+    })();
+  </script>
+</body>
+</html>

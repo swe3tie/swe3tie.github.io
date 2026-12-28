@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@swe3tie — Uses</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #070709;
+      --bg-surface: #0e0e11;
+      --bg-elevated: #15151a;
+
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-default: rgba(255, 255, 255, 0.16);
+      --border-strong: rgba(255, 255, 255, 0.34);
+
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --text-inverted: #070709;
+
+      --pattern-color: rgba(255, 255, 255, 0.08);
+      --pattern-size: 36px;
+
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --radius-control: 2px;
+      --container-max: 860px;
+      --nav-height: 60px;
+      --transition-fast: 140ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -36px;
+      background-image:
+        linear-gradient(to right, var(--pattern-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--pattern-color) 1px, transparent 1px);
+      background-size: var(--pattern-size) var(--pattern-size);
+      pointer-events: none;
+      z-index: -1;
+      will-change: transform;
+      animation: grid-drift 10s linear infinite;
+      animation-delay: var(--grid-delay, 0s);
+    }
+
+    @keyframes grid-drift {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(36px, 36px, 0); }
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 25% 50%, transparent 0%, rgba(7, 7, 9, 0.72) 80%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* === Custom Cursor (invert color) === */
+    @media (pointer: fine) {
+      *, *::before, *::after {
+        cursor: none !important;
+      }
+
+      .cursor-dot,
+      .cursor-ring {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 9999;
+        opacity: 0;
+        mix-blend-mode: difference;
+        will-change: transform, width, height, opacity;
+      }
+
+      .cursor-dot {
+        width: 4px;
+        height: 4px;
+        background-color: #ffffff;
+        transform: translate(-50%, -50%);
+        transition: opacity 160ms ease;
+      }
+
+      .cursor-ring {
+        width: 24px;
+        height: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        border-radius: var(--radius-control);
+        transform: translate(-50%, -50%);
+        transition: border-color 160ms ease, background-color 160ms ease, opacity 160ms ease;
+      }
+
+      .cursor-visible .cursor-dot,
+      .cursor-visible .cursor-ring {
+        opacity: 1;
+      }
+
+      .cursor-hover .cursor-ring {
+        border-color: #ffffff;
+        background-color: rgba(255, 255, 255, 0.08);
+      }
+
+      .cursor-card .cursor-ring {
+        border-color: #ffffff;
+        background-color: rgba(255, 255, 255, 0.04);
+      }
+
+      .cursor-down .cursor-ring {
+        background-color: rgba(255, 255, 255, 0.22);
+      }
+    }
+
+    @media (pointer: coarse) {
+      .cursor-dot,
+      .cursor-ring {
+        display: none;
+      }
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 clamp(18px, 4vw, 32px);
+    }
+
+    .sys-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* === Navbar === */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--nav-height);
+      z-index: 50;
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: rgba(7, 7, 9, 0.72);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    button.brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      transition: transform 120ms ease;
+    }
+
+    button.brand.is-tap {
+      transform: scale(0.92);
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-control);
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      background-color: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    nav a {
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      transition: color var(--transition-fast);
+    }
+
+    nav a:hover,
+    nav a.active {
+      color: var(--text-primary);
+    }
+
+    /* === Main Content === */
+    main {
+      padding: calc(var(--nav-height) + 48px) 0 80px;
+    }
+
+    .page-head {
+      margin-bottom: 44px;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .eyebrow-line {
+      width: 24px;
+      height: 1px;
+      background-color: var(--border-strong);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(44px, 7vw, 66px);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      margin: 0 0 14px;
+      color: var(--text-primary);
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
+    .lead {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0;
+      max-width: 560px;
+      line-height: 1.7;
+    }
+
+    /* === Sections & Manifest === */
+    .uses-section {
+      margin-bottom: 44px;
+    }
+
+    .uses-section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .uses-section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 3vw, 30px);
+      font-weight: 400;
+      margin: 0;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .uses-list {
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .uses-row {
+      display: grid;
+      grid-template-columns: 160px 1fr auto;
+      gap: 20px;
+      padding: 16px 4px;
+      border-bottom: 1px solid var(--border-subtle);
+      align-items: baseline;
+    }
+
+    .uses-row:last-child {
+      border-bottom: none;
+    }
+
+    .uses-key {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .uses-val {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .uses-name {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .uses-note {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .uses-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      background-color: rgba(14, 14, 17, 0.7);
+      white-space: nowrap;
+    }
+
+    /* === Cards Grid (AI Stack & Server) === */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .uses-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 18px;
+      background-color: rgba(14, 14, 17, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      backdrop-filter: blur(6px);
+      text-decoration: none;
+      color: inherit;
+      transition:
+        border-color var(--transition-fast),
+        background-color var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    .uses-card:hover {
+      border-color: var(--border-strong);
+      background-color: rgba(21, 21, 26, 0.88);
+    }
+
+    .card-index {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .card-name {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background-color: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .copy-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background-color: rgba(244, 244, 245, 0.08);
+    }
+
+    .copy-btn.is-copied {
+      color: var(--text-inverted);
+      background-color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    /* === Footer === */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 24px 0 max(32px, env(safe-area-inset-bottom));
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-inner a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      transition: color var(--transition-fast);
+    }
+
+    .footer-inner a:hover {
+      color: var(--text-primary);
+    }
+
+    /* === Toast === */
+    #toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 300;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      color: var(--text-primary);
+      background-color: rgba(14, 14, 17, 0.94);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-control);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #toast.is-show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #toast .toast-tag {
+      color: var(--text-muted);
+    }
+
+    /* === Flashbang Light Mode === */
+    #flashbang {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background-color: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 3200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #flashbang.is-flash {
+      opacity: 1;
+      transition: none;
+    }
+
+    #flashbang-text {
+      position: fixed;
+      inset: 0;
+      z-index: 9997;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(56px, 11vw, 128px);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: #09090b;
+      user-select: none;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.96);
+      transition: opacity 0ms linear, transform 1800ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #flashbang-text.is-show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    #flashbang-text.is-out {
+      opacity: 0;
+      transform: scale(1.04);
+      transition: opacity 1600ms ease, transform 1600ms ease;
+    }
+
+    body.light-mode {
+      --bg-base: #ffffff;
+      --bg-surface: #f4f4f5;
+      --bg-elevated: #e4e4e7;
+      --border-subtle: rgba(9, 9, 11, 0.1);
+      --border-default: rgba(9, 9, 11, 0.2);
+      --border-strong: rgba(9, 9, 11, 0.42);
+      --text-primary: #09090b;
+      --text-secondary: #3f3f46;
+      --text-muted: #71717a;
+      --text-inverted: #ffffff;
+      --pattern-color: rgba(9, 9, 11, 0.08);
+    }
+
+    body.light-mode::before {
+      background: radial-gradient(circle at 25% 50%, transparent 0%, rgba(255, 255, 255, 0.72) 82%);
+    }
+
+    body.light-mode header {
+      background-color: rgba(255, 255, 255, 0.78);
+    }
+
+    body.light-mode .uses-card,
+    body.light-mode .uses-tag,
+    body.light-mode #toast {
+      background-color: rgba(255, 255, 255, 0.88);
+    }
+
+    body.light-mode .uses-card:hover {
+      background-color: rgba(244, 244, 245, 0.96);
+    }
+
+    body.light-mode .copy-btn {
+      background-color: rgba(9, 9, 11, 0.04);
+    }
+
+    body.light-mode .copy-btn:hover {
+      background-color: rgba(9, 9, 11, 0.09);
+    }
+
+    @media (max-width: 720px) {
+      .grid-3, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .uses-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 14px 2px;
+      }
+      .uses-tag {
+        justify-self: start;
+      }
+      nav {
+        gap: 14px;
+      }
+      .copy-btn {
+        padding: 4px 8px;
+        font-size: 10px;
+      }
+      #toast {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        justify-content: center;
+      }
+    }
+    /* === Command Palette === */
+    .cmd-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background-color: rgba(14, 14, 17, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .cmd-trigger:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background-color: var(--bg-elevated);
+    }
+
+    #cmd-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 280;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: clamp(64px, 14vh, 130px) 16px 24px;
+      background-color: rgba(7, 7, 9, 0.62);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+
+    #cmd-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .cmd-dialog {
+      width: 100%;
+      max-width: 520px;
+      background-color: rgba(14, 14, 17, 0.96);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-control);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      transform: translateY(-10px) scale(0.98);
+      transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #cmd-backdrop.is-open .cmd-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .cmd-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .cmd-prompt {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    #cmd-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    #cmd-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .cmd-esc {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+    }
+
+    #cmd-list {
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 6px;
+      scrollbar-width: none;
+    }
+
+    #cmd-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cmd-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-control);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-align: left;
+      transition: background-color 100ms ease, color 100ms ease, border-color 100ms ease;
+    }
+
+    .cmd-item.is-active,
+    .cmd-item:hover {
+      background-color: rgba(244, 244, 245, 0.08);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .cmd-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .cmd-group {
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      min-width: 44px;
+    }
+
+    .cmd-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 180px;
+    }
+
+    .cmd-empty {
+      padding: 20px 12px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .cmd-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    body.light-mode .cmd-trigger {
+      background-color: rgba(255, 255, 255, 0.9);
+    }
+
+    body.light-mode #cmd-backdrop {
+      background-color: rgba(255, 255, 255, 0.65);
+    }
+
+    body.light-mode .cmd-dialog {
+      background-color: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.14);
+    }
+
+    body.light-mode .cmd-item.is-active,
+    body.light-mode .cmd-item:hover {
+      background-color: rgba(9, 9, 11, 0.06);
+    }
+
+    @media (max-width: 520px) {
+      .cmd-trigger {
+        display: inline-flex;
+        padding: 4px 7px;
+        font-size: 9px;
+      }
+      .cmd-hint {
+        display: none;
+      }
+    }
+
+    /* === Content-only Page Transition (background & header stay live!) === */
+    #page-transition {
+      display: none !important;
+    }
+
+    main {
+      opacity: 0;
+      transform: translateY(12px);
+      transition:
+        opacity 280ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body.page-ready main {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    body.page-leaving main {
+      opacity: 0;
+      transform: translateY(-10px);
+      transition:
+        opacity 180ms ease,
+        transform 180ms ease;
+    }
+
+    /* === Tết Nav Button Decor & Transition === */
+    nav a[href="newyear.html"] {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border: 1px solid rgba(220, 76, 76, 0.42);
+      border-radius: var(--radius-control);
+      background-color: rgba(220, 76, 76, 0.1);
+      color: #e6b86a !important;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    nav a[href="newyear.html"]::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: #dc4c4c;
+      box-shadow: 0 0 6px rgba(220, 76, 76, 0.8);
+      animation: tet-dot 1.8s ease-in-out infinite;
+    }
+    nav a[href="newyear.html"]:hover {
+      border-color: rgba(230, 184, 106, 0.72);
+      background-color: rgba(220, 76, 76, 0.2);
+      box-shadow: 0 0 12px rgba(220, 76, 76, 0.22);
+    }
+    body.light-mode nav a[href="newyear.html"] {
+      color: #b7791f !important;
+      border-color: rgba(197, 48, 48, 0.4);
+      background-color: rgba(197, 48, 48, 0.08);
+    }
+    @keyframes tet-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    #tet-transition {
+      position: fixed; inset: 0; z-index: 9996; pointer-events: none;
+      background-color: #0b0708; opacity: 0; will-change: opacity;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px;
+      perspective: 1300px;
+      transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #tet-transition::after {
+      content: ""; position: absolute; inset: 0;
+      border-top: 2px solid rgba(220, 76, 76, 0.65);
+      border-bottom: 2px solid rgba(230, 184, 106, 0.45);
+      pointer-events: none;
+    }
+    #tet-transition.is-on { opacity: 1; }
+
+    .cal-scene {
+      position: relative;
+      width: 248px; height: 316px;
+      transform-style: preserve-3d;
+      transform: rotateX(20deg) rotateY(-26deg) rotateZ(-2deg);
+      transition: transform 1150ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+    #tet-transition.is-on .cal-scene {
+      transform: rotateX(10deg) rotateY(-7deg) rotateZ(0deg);
+    }
+    .cal-shadow {
+      position: absolute;
+      left: 16px; right: -22px; bottom: -34px; height: 48px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, transparent 72%);
+      transform: rotateX(82deg) translateZ(-22px);
+      pointer-events: none;
+    }
+
+    /* === 3D Lacquer Backboard === */
+    .cal-board {
+      position: relative;
+      width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      border-radius: 6px;
+      border: 1px solid rgba(230, 184, 106, 0.68);
+      background:
+        repeating-linear-gradient(135deg, rgba(230, 184, 106, 0.03) 0px, rgba(230, 184, 106, 0.03) 1px, transparent 1px, transparent 7px),
+        linear-gradient(180deg, #5c1215 0%, #3d0b0d 55%, #2d080a 100%);
+      box-shadow: inset 0 1px 0 rgba(243, 210, 143, 0.35), inset 0 -12px 24px rgba(0, 0, 0, 0.45);
+    }
+    .cal-board-back {
+      position: absolute; inset: 0;
+      background: #1a0607;
+      border: 1px solid rgba(185, 137, 62, 0.35);
+      border-radius: 6px;
+      transform: translateZ(-10px);
+    }
+    .cal-board-side {
+      position: absolute; top: 0; right: 0;
+      width: 10px; height: 100%;
+      transform-origin: right center;
+      transform: rotateY(90deg);
+      background: linear-gradient(180deg, #3c0c0f 0%, #240608 100%);
+      border-top: 1px solid rgba(230, 184, 106, 0.45);
+      border-bottom: 1px solid rgba(230, 184, 106, 0.45);
+    }
+    .cal-board-bottom {
+      position: absolute; left: 0; bottom: 0;
+      width: 100%; height: 10px;
+      transform-origin: center bottom;
+      transform: rotateX(-90deg);
+      background: linear-gradient(90deg, #280608 0%, #3e0d10 50%, #1d0506 100%);
+      border-left: 1px solid rgba(230, 184, 106, 0.35);
+      border-right: 1px solid rgba(230, 184, 106, 0.35);
+    }
+    .cal-cord {
+      position: absolute; top: -26px; left: 50%;
+      width: 58px; height: 32px;
+      transform: translateX(-50%) translateZ(-2px);
+      pointer-events: none;
+    }
+    .cal-grommet {
+      position: absolute; top: 8px; left: 50%;
+      width: 14px; height: 14px;
+      transform: translateX(-50%) translateZ(2px);
+      border-radius: 50%;
+      border: 2.5px solid #e6b86a;
+      background: #0b0708;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(243, 210, 143, 0.5);
+      z-index: 4;
+    }
+    .cal-corner {
+      position: absolute; width: 22px; height: 22px;
+      pointer-events: none; z-index: 3; opacity: 0.85;
+    }
+    .cal-corner.tl { top: 6px; left: 6px; }
+    .cal-corner.tr { top: 6px; right: 6px; transform: scaleX(-1); }
+    .cal-corner.bl { bottom: 6px; left: 6px; transform: scaleY(-1); }
+    .cal-corner.br { bottom: 6px; right: 6px; transform: scale(-1, -1); }
+
+    .cal-plate {
+      position: absolute; top: 30px; left: 22px; right: 22px;
+      padding: 6px 8px;
+      text-align: center;
+      border-top: 1px solid rgba(230, 184, 106, 0.55);
+      border-bottom: 1px solid rgba(230, 184, 106, 0.55);
+      background: rgba(0, 0, 0, 0.22);
+      font-family: var(--font-mono);
+      transform: translateZ(2px);
+    }
+    .cal-plate-main {
+      display: block; font-size: 10px; font-weight: 600;
+      letter-spacing: 0.16em; color: #f3d28f;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    }
+    .cal-plate-sub {
+      display: block; font-size: 7.5px; letter-spacing: 0.2em;
+      color: rgba(230, 184, 106, 0.78); margin-top: 2px;
+    }
+
+    /* === 3D Brass Clamp Bar === */
+    .cal-clamp {
+      position: absolute; top: 68px; left: 19px; right: 19px; height: 18px;
+      transform: translateZ(24px);
+      transform-style: preserve-3d;
+      border-radius: 2px;
+      border: 1px solid #f3d28f;
+      background: linear-gradient(180deg, #f3d28f 0%, #c89847 36%, #9b6c26 76%, #7a5219 100%);
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      z-index: 25;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px;
+    }
+    .cal-clamp-ridge {
+      font-family: var(--font-mono); font-size: 6.5px; font-weight: 600;
+      letter-spacing: 0.22em; color: rgba(45, 16, 6, 0.78);
+    }
+    .cal-screw {
+      position: relative; width: 9px; height: 9px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff0c7 0%, #b9893e 55%, #5c3a0f 100%);
+      border: 1px solid rgba(56, 30, 6, 0.7);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+    .cal-screw::after {
+      content: ""; position: absolute; top: 50%; left: 1px; right: 1px; height: 1.5px;
+      background: #3b2207; transform: translateY(-50%) rotate(-28deg);
+    }
+
+    /* === 3D Stacked Paper Pad === */
+    .cal-pad {
+      position: absolute; top: 82px; left: 22px;
+      width: 204px; height: 214px;
+      transform-style: preserve-3d;
+      z-index: 10;
+    }
+    .cal-side {
+      position: absolute; top: 0; right: 0;
+      width: 22px; height: 100%;
+      transform-origin: right center;
+      transform: translateZ(22px) rotateY(90deg);
+      background:
+        repeating-linear-gradient(to bottom, #3a312c 0px, #3a312c 1px, #1d1716 1px, #1d1716 3px);
+      border-top: 1px solid rgba(230, 184, 106, 0.55);
+      border-bottom: 1px solid rgba(220, 76, 76, 0.55);
+      border-right: 1px solid rgba(230, 184, 106, 0.4);
+    }
+    .cal-side::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 34px;
+      background: repeating-linear-gradient(to bottom, #8f2222 0px, #8f2222 1px, #591414 1px, #591414 3px);
+      border-bottom: 1px solid rgba(230, 184, 106, 0.45);
+    }
+    .cal-bottom {
+      position: absolute; left: 0; bottom: 0;
+      width: 100%; height: 22px;
+      transform-origin: center bottom;
+      transform: translateZ(22px) rotateX(-90deg);
+      background:
+        repeating-linear-gradient(to right, #3a312c 0px, #3a312c 2px, #1a1414 2px, #1a1414 4px);
+      border-left: 1px solid rgba(230, 184, 106, 0.45);
+      border-right: 1px solid rgba(230, 184, 106, 0.45);
+      border-bottom: 1px solid rgba(220, 76, 76, 0.45);
+    }
+
+    /* === Double-Sided Flipping Sheets === */
+    .cal-page {
+      position: absolute; inset: 0;
+      transform-style: preserve-3d;
+      transform-origin: top center;
+      transform: translateZ(22px);
+      will-change: transform, opacity;
+    }
+    .cal-front, .cal-backface {
+      position: absolute; inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 0 0 3px 3px;
+      overflow: hidden;
+    }
+    .cal-front {
+      display: flex; flex-direction: column;
+      border: 1px solid rgba(230, 184, 106, 0.42);
+      border-top: none;
+      background:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 4px),
+        linear-gradient(180deg, #1d171a 0%, #110e11 100%);
+      box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.45);
+    }
+    /* Tear-off perforation dots */
+    .cal-front::before {
+      content: ""; position: absolute; top: 4px; left: 6px; right: 6px; height: 3px;
+      background-image: radial-gradient(circle, rgba(230, 184, 106, 0.55) 1px, transparent 1.2px);
+      background-size: 6px 3px;
+      pointer-events: none; z-index: 2;
+    }
+    .cal-backface {
+      transform: rotateX(180deg);
+      border: 1px solid rgba(185, 137, 62, 0.35);
+      background:
+        repeating-linear-gradient(0deg, rgba(220, 76, 76, 0.05) 0px, rgba(220, 76, 76, 0.05) 2px, transparent 2px, transparent 6px),
+        linear-gradient(180deg, #161013 0%, #0d090b 100%);
+      display: grid; place-items: center;
+    }
+    .cal-ghost {
+      font-family: var(--font-mono); font-size: 76px; font-weight: 600;
+      color: rgba(244, 244, 245, 0.05); transform: scaleX(-1);
+      letter-spacing: -0.04em;
+    }
+
+    .cal-head {
+      margin-top: 8px; height: 28px; padding: 0 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid rgba(230, 184, 106, 0.3);
+      border-bottom: 1px solid rgba(220, 76, 76, 0.55);
+      background: linear-gradient(180deg, rgba(185, 48, 48, 0.38) 0%, rgba(120, 24, 24, 0.2) 100%);
+      font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.14em; color: #f4f4f5;
+    }
+    .cal-head b { color: #e6b86a; font-weight: 600; }
+
+    .cal-mid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 38px 1fr 38px;
+      align-items: center;
+      padding: 4px 6px;
+      gap: 2px;
+    }
+    .cal-col {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; text-align: center;
+      font-family: var(--font-mono);
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 4px 2px; height: 100%;
+    }
+    .cal-col.is-right { border-right: none; border-left: 1px solid rgba(255, 255, 255, 0.06); }
+    .cal-col-k { font-size: 5.5px; letter-spacing: 0.14em; color: #71717a; text-transform: uppercase; }
+    .cal-col-v { font-size: 6.5px; line-height: 1.3; letter-spacing: 0.04em; color: #d4d4d8; }
+    .cal-col-v.gold { color: #e6b86a; }
+
+    .cal-center {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .cal-num {
+      font-family: var(--font-mono); font-size: 68px; font-weight: 600;
+      line-height: 0.94; letter-spacing: -0.05em; color: #f4f4f5;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
+    }
+    .cal-page.is-final .cal-front {
+      background:
+        radial-gradient(circle at 50% 44%, rgba(220, 76, 76, 0.2) 0%, transparent 66%),
+        repeating-linear-gradient(0deg, rgba(230, 184, 106, 0.02) 0px, rgba(230, 184, 106, 0.02) 1px, transparent 1px, transparent 4px),
+        linear-gradient(180deg, #241416 0%, #140c0e 100%);
+      border-color: rgba(230, 184, 106, 0.72);
+    }
+    .cal-page.is-final .cal-num {
+      color: #e6b86a;
+      text-shadow: 0 0 18px rgba(230, 184, 106, 0.4), 0 3px 0 rgba(0, 0, 0, 0.55);
+    }
+    .cal-seal {
+      position: absolute; right: 2px; bottom: -2px;
+      width: 22px; height: 22px;
+      border: 1.5px solid #dc4c4c;
+      border-radius: 2px;
+      display: grid; place-items: center;
+      font-family: var(--font-serif); font-size: 8px; font-weight: 700;
+      color: #dc4c4c; letter-spacing: 0.04em;
+      transform: rotate(-10deg);
+      background: rgba(220, 76, 76, 0.08);
+    }
+    .cal-shimmer {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 30%, rgba(243, 210, 143, 0.22) 50%, transparent 70%);
+      transform: translateX(-120%);
+      will-change: transform;
+    }
+    #tet-transition.is-reveal .cal-shimmer {
+      animation: cal-shimmer-sweep 560ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes cal-shimmer-sweep {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(120%); }
+    }
+
+    .cal-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 5px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(0, 0, 0, 0.2);
+      font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.1em;
+    }
+    .cal-dow { color: #dc4c4c; font-weight: 600; text-transform: uppercase; }
+    .cal-lunar { color: #e6b86a; }
+    .cal-proverb {
+      padding: 6px 8px 8px;
+      text-align: center;
+      font-family: var(--font-serif); font-style: italic; font-size: 11px;
+      line-height: 1.2; color: #a1a1aa;
+    }
+    .cal-page.is-final .cal-proverb { color: #e6b86a; }
+
+    .cal-page.is-flip {
+      animation: cal-flip-3d 360ms cubic-bezier(0.55, 0.04, 0.68, 0.2) forwards;
+    }
+    @keyframes cal-flip-3d {
+      0% { transform: translateZ(22px) rotateX(0deg); opacity: 1; }
+      45% { transform: translateZ(34px) rotateX(-88deg); opacity: 1; }
+      90% { opacity: 0.92; }
+      100% { transform: translateZ(24px) rotateX(-178deg); opacity: 0; }
+    }
+    .cal-caption {
+      font-family: var(--font-serif); font-style: italic; font-size: 32px;
+      color: #e6b86a; letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <div id="page-transition" aria-hidden="true"></div>
+  <div id="flashbang" aria-hidden="true"></div>
+  <div id="flashbang-text" aria-hidden="true">FLASHBANG!</div>
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+  <canvas id="bg-canvas"></canvas>
+
+  <div class="shell">
+    <header>
+      <div class="container nav-inner">
+        <button type="button" class="brand" id="brand-egg-btn" aria-label="swe3tie">
+          <span class="brand-mark">
+            <img src="logo.png" alt="swe3tie" decoding="async" onerror="this.style.display='none'; this.parentElement.textContent='SW';" />
+          </span>
+          <span>swe3tie</span>
+        </button>
+        <nav>
+          <a href="index.html">Home</a>
+          <a href="projects.html">Projects</a>
+          <a href="uses.html" class="active">Uses</a>
+          <a href="newyear.html">Tết</a>
+          <a href="links.html">Links</a>
+          <button type="button" class="cmd-trigger" id="cmd-open-btn" aria-label="Open command palette">Ctrl K</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        <div class="page-head">
+          <div class="eyebrow">
+            <span class="eyebrow-line"></span>
+            <span class="sys-label">Gear &amp; Setup / /uses</span>
+          </div>
+          <h1>Things I <em>use.</em></h1>
+          <p class="lead">
+            A living list of the hardware, software, AI tools, and server stack powering my random projects.
+            Edit the placeholders in <code>uses.html</code> whenever you swap gear.
+          </p>
+        </div>
+
+        <!-- 01. AI Stack -->
+        <section class="uses-section">
+          <div class="uses-section-head">
+            <h2 class="uses-section-title">AI Stack</h2>
+            <span class="sys-label">01 / Daily</span>
+          </div>
+          <div class="grid-3">
+            <div class="uses-card">
+              <span class="card-index">01</span>
+              <span class="card-name">AntiGravity</span>
+              <span class="card-desc">Agentic IDE &amp; primary workspace for building and iterating fast.</span>
+            </div>
+            <div class="uses-card">
+              <span class="card-index">02</span>
+              <span class="card-name">Codex</span>
+              <span class="card-desc">Coding agent for refactors, debugging, and quick experiments.</span>
+            </div>
+            <div class="uses-card">
+              <span class="card-index">03</span>
+              <span class="card-name">Claude Code</span>
+              <span class="card-desc">just larping i dont have money for shits 😭</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02. Hardware -->
+        <section class="uses-section">
+          <div class="uses-section-head">
+            <h2 class="uses-section-title">Hardware</h2>
+            <span class="sys-label">02 / Desk</span>
+          </div>
+          <div class="uses-list">
+            <div class="uses-row">
+              <span class="uses-key">Machine</span>
+              <div class="uses-val">
+                <span class="uses-name">EndeavourOS</span>
+                <span class="uses-note">fuck microsoft hell yeah</span>
+              </div>
+              <span class="uses-tag">cuz why not</span>
+            </div>
+            <div class="uses-row">
+              <span class="uses-key">Display</span>
+              <div class="uses-val">
+                <span class="uses-name">ASUS VX239</span>
+                <span class="uses-note">random monitor. 1080p, 24inches &amp; 60hz in the big coming 27.</span>
+              </div>
+              <span class="uses-tag">my only one</span>
+            </div>
+            <div class="uses-row">
+              <span class="uses-key">Keyboard</span>
+              <div class="uses-val">
+                <span class="uses-name">A-jazz AK680 x3</span>
+                <span class="uses-note">fucking good budget keyboard</span>
+              </div>
+              <span class="uses-tag">idk why my dad bought so much</span>
+            </div>
+            <div class="uses-row">
+              <span class="uses-key">Mouse</span>
+              <div class="uses-val">
+                <span class="uses-name">Attack Shark R1</span>
+                <span class="uses-note">already regretting</span>
+              </div>
+              <span class="uses-tag">holy plastic</span>
+            </div>
+            <div class="uses-row">
+              <span class="uses-key">Audio</span>
+              <div class="uses-val">
+                <span class="uses-name">random SoundMAX bigass speakers</span>
+                <span class="uses-note">the only good one in my setup</span>
+              </div>
+              <span class="uses-tag">bottom text</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03. Software & Environment -->
+        <section class="uses-section">
+          <div class="uses-section-head">
+            <h2 class="uses-section-title">Software</h2>
+            <span class="sys-label">03 / Workflow</span>
+          </div>
+          <div class="uses-list">
+            <div class="uses-row">
+              <span class="uses-key">OS</span>
+              <div class="uses-val">
+                <span class="uses-name">EndeavourOS</span>
+                <span class="uses-note">because it is</span>
+              </div>
+              <span class="uses-tag">Daily</span>
+            </div>
+            <div class="uses-row">
+              <span class="uses-key">Shell</span>
+              <div class="uses-val">
+                <span class="uses-name">yami</span>
+                <span class="uses-note">peak pixel dotfiles</span>
+              </div>
+              <span class="uses-tag">niri</span>
+            </div>
+            <div class="uses-row">
+              <span class="uses-key">Agents</span>
+              <div class="uses-val">
+                <span class="uses-name">AntiGravity &amp; Codex</span>
+                <span class="uses-note">thanks bitoi &amp; piox</span>
+              </div>
+              <span class="uses-tag">Code</span>
+            </div>
+            <div class="uses-row">
+              <span class="uses-key">Design Tokens</span>
+              <div class="uses-val">
+                <span class="uses-name">Instrument Serif · Inter · JetBrains Mono</span>
+                <span class="uses-note">things i use for my web</span>
+              </div>
+              <span class="uses-tag">UI</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container footer-inner sys-label">
+        <a href="index.html">← Back to Home</a>
+        <span id="utc-time">2026-12-28 00:00:00 UTC</span>
+        <span>© 2026 swe3tie</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Command Palette (Ctrl/Cmd + K) -->
+  <div id="cmd-backdrop" aria-hidden="true">
+    <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="cmd-head">
+        <span class="cmd-prompt">&gt;</span>
+        <input type="text" id="cmd-input" placeholder="Type a command or search..." autocomplete="off" spellcheck="false" />
+        <span class="cmd-esc">ESC</span>
+      </div>
+      <div id="cmd-list" role="listbox"></div>
+      <div class="cmd-foot">
+        <span>↑↓ navigate · enter run</span>
+        <span>swe3tie</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. UTC Clock
+    const utcEl = document.getElementById('utc-time');
+    function updateClock() {
+      const iso = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+      if (utcEl) utcEl.textContent = iso;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // 2. Toast & Copy
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(val, tag = 'INFO') {
+      if (!toastEl) return;
+      toastEl.innerHTML = `<span class="toast-tag">[ ${tag} ]</span><span>${val}</span>`;
+      toastEl.classList.add('is-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2000);
+    }
+    window.__showToast = showToast;
+
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(text); return true; } catch {}
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    document.querySelectorAll('.copy-btn[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const val = btn.getAttribute('data-copy');
+        if (!val) return;
+        await copyText(val);
+        showToast(val, 'COPIED');
+        const prev = btn.textContent;
+        btn.textContent = 'Done';
+        btn.classList.add('is-copied');
+        setTimeout(() => {
+          btn.textContent = prev;
+          btn.classList.remove('is-copied');
+        }, 1200);
+      });
+    });
+
+    // 3. Custom Invert Cursor + Magnetic Card Frame Wiggle
+    const cursorDot = document.getElementById('cursor-dot');
+    const cursorRing = document.getElementById('cursor-ring');
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+
+    let mouseX = -9999, mouseY = -9999;
+    let ringX = -9999, ringY = -9999;
+    let cursorInitialized = false;
+
+    if (isFinePointer && cursorDot && cursorRing) {
+      let ringW = 24, ringH = 24;
+      let ringRot = 0, rotVel = 0;
+      let cardX = 0, cardY = 0;
+      let lastMX = -9999, lastMY = -9999;
+      let activeCard = null;
+      let isHovering = false;
+      let isDown = false;
+      const cardSelector = '.uses-card, .copy-btn';
+
+      function setActiveCard(el) {
+        if (activeCard && activeCard !== el) {
+          activeCard.style.transform = '';
+          activeCard.style.borderColor = '';
+        }
+        activeCard = el;
+        cardX = 0;
+        cardY = 0;
+        if (el) {
+          el.style.borderColor = 'transparent';
+          document.body.classList.add('cursor-card');
+        } else {
+          document.body.classList.remove('cursor-card');
+        }
+      }
+
+      window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        if (!cursorInitialized) {
+          ringX = mouseX;
+          ringY = mouseY;
+          cursorInitialized = true;
+          document.body.classList.add('cursor-visible');
+        }
+        cursorDot.style.left = `${mouseX}px`;
+        cursorDot.style.top = `${mouseY}px`;
+      });
+
+      window.addEventListener('mouseleave', () => document.body.classList.remove('cursor-visible'));
+      window.addEventListener('mouseenter', () => {
+        if (cursorInitialized) document.body.classList.add('cursor-visible');
+      });
+      window.addEventListener('mousedown', () => {
+        isDown = true;
+        document.body.classList.add('cursor-down');
+      });
+      window.addEventListener('mouseup', () => {
+        isDown = false;
+        document.body.classList.remove('cursor-down');
+      });
+
+      document.querySelectorAll('a, button, .uses-card').forEach((el) => {
+        const isCard = el.matches(cardSelector);
+        el.addEventListener('mouseenter', () => {
+          isHovering = true;
+          document.body.classList.add('cursor-hover');
+          if (isCard) setActiveCard(el);
+        });
+        el.addEventListener('mouseleave', (e) => {
+          if (isCard) {
+            el.style.transform = '';
+            el.style.borderColor = '';
+            if (activeCard === el) {
+              const rel = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(cardSelector) : null;
+              if (rel) {
+                setActiveCard(rel);
+                isHovering = true;
+                document.body.classList.add('cursor-hover');
+                return;
+              }
+              setActiveCard(null);
+            }
+          }
+          isHovering = false;
+          document.body.classList.remove('cursor-hover');
+        });
+      });
+
+      function animateCursor() {
+        if (cursorInitialized) {
+          const mvx = lastMX === -9999 ? 0 : mouseX - lastMX;
+          const mvy = lastMY === -9999 ? 0 : mouseY - lastMY;
+          lastMX = mouseX;
+          lastMY = mouseY;
+
+          let targetX = mouseX;
+          let targetY = mouseY;
+          let targetW = isDown ? 18 : (isHovering ? 40 : 24);
+          let targetH = targetW;
+          let targetRot = 0;
+
+          if (activeCard) {
+            const rect = activeCard.getBoundingClientRect();
+            const natW = activeCard.offsetWidth;
+            const natH = activeCard.offsetHeight;
+            const baseCX = rect.left + rect.width / 2 - cardX;
+            const baseCY = rect.top + rect.height / 2 - cardY;
+            const nx = natW ? Math.max(-1, Math.min(1, (mouseX - baseCX) / (natW / 2))) : 0;
+            const ny = natH ? Math.max(-1, Math.min(1, (mouseY - baseCY) / (natH / 2))) : 0;
+
+            const targetCardX = nx * 2.5 + mvx * 0.08;
+            const targetCardY = ny * 2.5 + mvy * 0.08;
+            targetRot = Math.max(-1.1, Math.min(1.1, mvx * 0.05 + nx * ny * 0.45));
+
+            cardX += (targetCardX - cardX) * 0.2;
+            cardY += (targetCardY - cardY) * 0.2;
+
+            targetX = baseCX + cardX;
+            targetY = baseCY + cardY;
+            targetW = natW;
+            targetH = natH;
+          }
+
+          rotVel += (targetRot - ringRot) * 0.22;
+          rotVel *= 0.62;
+          ringRot += rotVel;
+
+          if (activeCard) {
+            activeCard.style.transform = `translate3d(${cardX.toFixed(2)}px, ${cardY.toFixed(2)}px, 0) rotate(${ringRot.toFixed(2)}deg)`;
+          }
+
+          const lerpPos = activeCard ? 0.34 : 0.18;
+          const lerpSize = activeCard ? 0.28 : 0.24;
+          ringX += (targetX - ringX) * lerpPos;
+          ringY += (targetY - ringY) * lerpPos;
+          ringW += (targetW - ringW) * lerpSize;
+          ringH += (targetH - ringH) * lerpSize;
+
+          cursorRing.style.left = `${ringX.toFixed(2)}px`;
+          cursorRing.style.top = `${ringY.toFixed(2)}px`;
+          cursorRing.style.width = `${ringW.toFixed(2)}px`;
+          cursorRing.style.height = `${ringH.toFixed(2)}px`;
+          cursorRing.style.transform = `translate(-50%, -50%) rotate(${ringRot.toFixed(2)}deg)`;
+        }
+        requestAnimationFrame(animateCursor);
+      }
+      animateCursor();
+    }
+
+    // 4. Background Canvas (scanline + radar + crosshair nodes + hold shockwave)
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let nodes = [];
+    let rings = [];
+    let shockwaves = [];
+    const mouse = { x: -9999, y: -9999 };
+    const hold = { active: false, x: 0, y: 0, start: 0 };
+    const HOLD_DURATION = 1100;
+    let scanY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+    window.addEventListener('mouseleave', () => {
+      mouse.x = -9999;
+      mouse.y = -9999;
+    });
+    window.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest('a, button, .uses-card')) return;
+      hold.active = true;
+      hold.x = e.clientX;
+      hold.y = e.clientY;
+      hold.start = performance.now();
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (hold.active) { hold.x = e.clientX; hold.y = e.clientY; }
+    });
+    function cancelHold() { hold.active = false; }
+    window.addEventListener('pointerup', cancelHold);
+    window.addEventListener('pointercancel', cancelHold);
+
+    function fireShockwave(ox, oy) {
+      const maxR = Math.max(canvas.width, canvas.height) * 0.55;
+      shockwaves.push({ x: ox, y: oy, r: 8, maxR, alpha: 0.85 });
+      shockwaves.push({ x: ox, y: oy, r: 2, maxR: maxR * 0.65, alpha: 0.45 });
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        const dx = a.x - ox;
+        const dy = a.y - oy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0 && dist < 520) {
+          const force = (1 - dist / 520) * 14 + 3;
+          a.bvx = (a.bvx || 0) + (dx / dist) * force;
+          a.bvy = (a.bvy || 0) + (dy / dist) * force;
+        }
+      }
+    }
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      if (nodes.length === 0) {
+        const count = Math.min(48, Math.max(24, Math.floor(canvas.width / 32)));
+        for (let i = 0; i < count; i++) {
+          nodes.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            vx: (Math.random() - 0.5) * 0.9,
+            vy: (Math.random() - 0.5) * 0.9,
+            size: 3 + Math.random() * 4,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.025 + Math.random() * 0.03,
+            depth: 0.4 + Math.random() * 0.8
+          });
+        }
+      } else {
+        nodes.forEach((n) => {
+          n.x = Math.min(canvas.width, Math.max(0, n.x));
+          n.y = Math.min(canvas.height, Math.max(0, n.y));
+        });
+      }
+      const maxR = Math.max(canvas.width, canvas.height) * 0.45;
+      if (rings.length === 0) {
+        rings = [
+          { r: 0, maxR },
+          { r: maxR * 0.33, maxR },
+          { r: maxR * 0.66, maxR }
+        ];
+      } else {
+        rings.forEach((ring) => { ring.maxR = maxR; });
+      }
+    }
+
+    // Seamless background state restore/save across page navigation
+    (function restoreBgState() {
+      try {
+        const raw = sessionStorage.getItem('swe3tie_bg_state');
+        if (!raw) return;
+        const st = JSON.parse(raw);
+        const dtFrames = Math.max(0, Math.min(45, ((Date.now() - (st.ts || Date.now())) / 16.667)));
+        const h = window.innerHeight || 800;
+        const w = window.innerWidth || 1200;
+        if (typeof st.scanY === 'number') {
+          scanY = (st.scanY + dtFrames * 1.2) % h;
+        }
+        if (Array.isArray(st.rings) && st.rings.length > 0) {
+          const maxR = Math.max(w, h) * 0.45;
+          rings = st.rings.map((r) => ({ r: (r + dtFrames * 0.9) % maxR, maxR }));
+        }
+        if (Array.isArray(st.nodes) && st.nodes.length > 0) {
+          nodes = st.nodes.map((n) => ({
+            x: Math.min(w, Math.max(0, n.x + n.vx * dtFrames)),
+            y: Math.min(h, Math.max(0, n.y + n.vy * dtFrames)),
+            vx: n.vx,
+            vy: n.vy,
+            size: n.size,
+            phase: n.phase + n.speed * dtFrames,
+            speed: n.speed,
+            depth: n.depth || 0.7
+          }));
+        }
+        if (typeof st.gridPhase === 'number') {
+          const newPhase = (st.gridPhase + ((Date.now() - (st.ts || Date.now())) / 10000)) % 1;
+          document.body.style.animationDelay = `-${(newPhase * 10).toFixed(3)}s`;
+        }
+        if (st.lightMode) {
+          document.body.classList.add('light-mode');
+        }
+      } catch {}
+    })();
+
+    window.__saveBgState = function () {
+      try {
+        const elapsedSec = (performance.now() / 1000) % 10;
+        const prevDelay = Math.abs(parseFloat(document.body.style.getPropertyValue('--grid-delay')) || 0);
+        const gridPhase = ((prevDelay + elapsedSec) % 10) / 10;
+        sessionStorage.setItem('swe3tie_bg_state', JSON.stringify({
+          ts: Date.now(),
+          scanY,
+          rings: rings.map((r) => r.r),
+          nodes: nodes.map((n) => ({
+            x: n.x, y: n.y, vx: n.vx, vy: n.vy, size: n.size, phase: n.phase, speed: n.speed, depth: n.depth || 0.7
+          })),
+          gridPhase,
+          lightMode: document.body.classList.contains('light-mode')
+        }));
+      } catch {}
+    };
+    window.addEventListener('pagehide', window.__saveBgState);
+
+    function draw() {
+      if (document.hidden) {
+        requestAnimationFrame(draw);
+        return;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isLight = document.body.classList.contains('light-mode');
+      const rgb = isLight ? '9, 9, 11' : '244, 244, 245';
+
+      scanY = (scanY + 1.2) % canvas.height;
+      const scanGrad = ctx.createLinearGradient(0, scanY - 90, 0, scanY);
+      scanGrad.addColorStop(0, `rgba(${rgb}, 0)`);
+      scanGrad.addColorStop(1, `rgba(${rgb}, ${isLight ? 0.06 : 0.09})`);
+      ctx.fillStyle = scanGrad;
+      ctx.fillRect(0, scanY - 90, canvas.width, 90);
+
+      const cx = canvas.width * 0.78;
+      const cy = canvas.height * 0.5;
+      rings.forEach((ring) => {
+        ring.r += 0.9;
+        if (ring.r > ring.maxR) ring.r = 0;
+        const alpha = (1 - ring.r / ring.maxR) * (isLight ? 0.16 : 0.22);
+        ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([6, 8]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, ring.r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      if (hold.active) {
+        const progress = Math.min(1, (performance.now() - hold.start) / HOLD_DURATION);
+        const r = 16 + progress * 34;
+        ctx.strokeStyle = `rgba(${rgb}, ${(0.2 + progress * 0.55).toFixed(3)})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(hold.x, hold.y, r, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
+        ctx.stroke();
+        if (progress >= 1) {
+          fireShockwave(hold.x, hold.y);
+          hold.active = false;
+        }
+      }
+
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += 16;
+        sw.alpha *= 0.94;
+        if (sw.r > sw.maxR || sw.alpha < 0.02) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = `rgba(${rgb}, ${sw.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        if (a.bvx || a.bvy) {
+          a.x += a.bvx;
+          a.y += a.bvy;
+          a.bvx *= 0.93;
+          a.bvy *= 0.93;
+          if (Math.abs(a.bvx) < 0.02) a.bvx = 0;
+          if (Math.abs(a.bvy) < 0.02) a.bvy = 0;
+        }
+        a.x += a.vx;
+        a.y += a.vy;
+        a.phase += a.speed;
+        if (a.x < 0 || a.x > canvas.width) a.vx *= -1;
+        if (a.y < 0 || a.y > canvas.height) a.vy *= -1;
+
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (dist < 160) {
+            const alpha = (1 - dist / 160) * (isLight ? 0.16 : 0.22);
+            ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+
+        const mDist = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+        if (mDist < 190) {
+          const mAlpha = (1 - mDist / 190) * (isLight ? 0.28 : 0.35);
+          ctx.strokeStyle = `rgba(${rgb}, ${mAlpha.toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.stroke();
+        }
+
+        const nodeAlpha = 0.2 + (Math.sin(a.phase) + 1) * (isLight ? 0.16 : 0.22);
+        ctx.strokeStyle = `rgba(${rgb}, ${nodeAlpha.toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(a.x - a.size, a.y);
+        ctx.lineTo(a.x + a.size, a.y);
+        ctx.moveTo(a.x, a.y - a.size);
+        ctx.lineTo(a.x, a.y + a.size);
+        ctx.stroke();
+      }
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    draw();
+
+    // 5. Flashbang Light Mode Easter Egg (click "swe3tie" 5x)
+    (function initFlashbangEgg() {
+      const brandBtn = document.getElementById('brand-egg-btn');
+      const flashEl = document.getElementById('flashbang');
+      const flashTextEl = document.getElementById('flashbang-text');
+      if (!brandBtn || !flashEl) return;
+
+      let taps = 0;
+      let tapTimer = null;
+      const flashAudio = new Audio('flashbang.mp3');
+      flashAudio.preload = 'auto';
+
+      function triggerFlashbang() {
+        const toLight = !document.body.classList.contains('light-mode');
+        if (toLight) {
+          try {
+            flashAudio.currentTime = 0;
+            const p = flashAudio.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } catch {}
+          if (flashTextEl) flashTextEl.classList.remove('is-show', 'is-out');
+          flashEl.classList.add('is-flash');
+          document.body.classList.add('light-mode');
+          showToast('LIGHT MODE', 'FLASHBANG');
+          if (flashTextEl) flashTextEl.classList.add('is-show');
+          setTimeout(() => flashEl.classList.remove('is-flash'), 600);
+          setTimeout(() => {
+            if (flashTextEl) {
+              flashTextEl.classList.remove('is-show');
+              flashTextEl.classList.add('is-out');
+            }
+          }, 2600);
+        } else {
+          if (flashTextEl) flashTextEl.classList.remove('is-show', 'is-out');
+          document.body.classList.remove('light-mode');
+          showToast('DARK MODE', 'MODE');
+        }
+      }
+
+      brandBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        taps++;
+        brandBtn.classList.remove('is-tap');
+        void brandBtn.offsetWidth;
+        brandBtn.classList.add('is-tap');
+        setTimeout(() => brandBtn.classList.remove('is-tap'), 120);
+        clearTimeout(tapTimer);
+        if (taps >= 5) {
+          taps = 0;
+          triggerFlashbang();
+        } else {
+          tapTimer = setTimeout(() => { taps = 0; }, 1400);
+        }
+      });
+    })();
+
+    // 6. Smooth Content-Only Page Transition (background stays continuous)
+    (function initPageTransition() {
+      function reveal() {
+        document.body.classList.remove('page-leaving');
+        requestAnimationFrame(() => document.body.classList.add('page-ready'));
+      }
+      reveal();
+      window.addEventListener('pageshow', reveal);
+
+      function navigate(url, originEvent) {
+        if (!url) return;
+        if (window.__saveBgState) window.__saveBgState();
+        document.body.classList.remove('page-ready');
+        document.body.classList.add('page-leaving');
+        if (url === 'newyear.html') {
+          let ov = document.getElementById('tet-transition');
+          if (!ov) {
+            const cornerSvg = (cls) =>
+              `<svg class="cal-corner ${cls}" viewBox="0 0 24 24" fill="none" aria-hidden="true">` +
+              `<path d="M1 23V5a4 4 0 0 1 4-4h18" stroke="#e6b86a" stroke-width="1.3"/>` +
+              `<path d="M5 19V7a2 2 0 0 1 2-2h12" stroke="rgba(230,184,106,0.5)" stroke-width="0.9"/>` +
+              `<rect x="1" y="1" width="3" height="3" fill="#e6b86a"/></svg>`;
+            const sheets = [
+              { d: '31', m: 'THÁNG 12', y: '2026', en: 'DEC', dow: 'Thứ Năm', lunar: '23/11 ÂL', canchi: 'Đinh Mão', tiet: 'Đông Chí', proverb: 'Giao thừa khép lại năm cũ' },
+              { d: '30', m: 'THÁNG 12', y: '2026', en: 'DEC', dow: 'Thứ Tư', lunar: '22/11 ÂL', canchi: 'Bính Dần', tiet: 'Đông Chí', proverb: 'Gác lại bộn bề, đón xuân sang' },
+              { d: '29', m: 'THÁNG 12', y: '2026', en: 'DEC', dow: 'Thứ Ba', lunar: '21/11 ÂL', canchi: 'Ất Sửu', tiet: 'Đông Chí', proverb: 'Chút nắng cuối đông, ấm lòng' },
+              { d: '28', m: 'THÁNG 12', y: '2026', en: 'DEC', dow: 'Thứ Hai', lunar: '20/11 ÂL', canchi: 'Giáp Tý', tiet: 'Đông Chí', proverb: 'Vạn sự khởi đầu nan' }
+            ];
+            ov = document.createElement('div');
+            ov.id = 'tet-transition';
+            ov.innerHTML =
+              '<div class="cal-scene">' +
+                '<div class="cal-shadow"></div>' +
+                '<div class="cal-board">' +
+                  '<div class="cal-board-back"></div>' +
+                  '<div class="cal-board-side"></div>' +
+                  '<div class="cal-board-bottom"></div>' +
+                  '<svg class="cal-cord" viewBox="0 0 60 32" fill="none" aria-hidden="true">' +
+                    '<path d="M30 30 L8 2 Q30 0 52 2 Z" stroke="#e6b86a" stroke-width="1.3" opacity="0.75"/>' +
+                    '<circle cx="30" cy="3" r="2.2" fill="#dc4c4c"/></svg>' +
+                  '<div class="cal-grommet"></div>' +
+                  cornerSvg('tl') + cornerSvg('tr') + cornerSvg('bl') + cornerSvg('br') +
+                  '<div class="cal-plate"><span class="cal-plate-main" id="cal-plate-main">❖ XUÂN ĐINH MÙI · 2027 ❖</span><span class="cal-plate-sub">LỊCH LỐC · VIỆT NAM</span></div>' +
+                  '<div class="cal-clamp"><span class="cal-screw"></span><span class="cal-clamp-ridge">SWE3TIE · 2027</span><span class="cal-screw"></span></div>' +
+                  '<div class="cal-pad">' +
+                    '<div class="cal-side"></div>' +
+                    '<div class="cal-bottom"></div>' +
+                    '<div class="cal-page is-final"><div class="cal-front">' +
+                      '<div class="cal-shimmer"></div>' +
+                      '<div class="cal-head"><span>THÁNG 01</span><b>2027</b><span>JAN</span></div>' +
+                      '<div class="cal-mid">' +
+                        '<div class="cal-col"><span class="cal-col-k">Can Chi</span><span class="cal-col-v gold">Mậu<br>Thìn</span><span class="cal-col-k">Hoàng đạo</span></div>' +
+                        '<div class="cal-center"><span class="cal-num">01</span><span class="cal-seal">TẾT</span></div>' +
+                        '<div class="cal-col is-right"><span class="cal-col-k">Tiết khí</span><span class="cal-col-v">Đông<br>Chí</span><span class="cal-col-k">UTC+7</span></div>' +
+                      '</div>' +
+                      '<div class="cal-bar"><span class="cal-dow">Thứ Sáu</span><span class="cal-lunar">24/11 ÂL</span></div>' +
+                      '<div class="cal-proverb">An khang thịnh vượng · Vạn sự như ý</div>' +
+                    '</div><div class="cal-backface"><span class="cal-ghost">01</span></div></div>' +
+                    sheets.map((s) =>
+                      `<div class="cal-page" data-d="${s.d}"><div class="cal-front">` +
+                      `<div class="cal-head"><span>${s.m}</span><b>${s.y}</b><span>${s.en}</span></div>` +
+                      `<div class="cal-mid">` +
+                        `<div class="cal-col"><span class="cal-col-k">Can Chi</span><span class="cal-col-v">${s.canchi.replace(' ', '<br>')}</span><span class="cal-col-k">Hoàng đạo</span></div>` +
+                        `<div class="cal-center"><span class="cal-num">${s.d}</span></div>` +
+                        `<div class="cal-col is-right"><span class="cal-col-k">Tiết khí</span><span class="cal-col-v">${s.tiet.replace(' ', '<br>')}</span><span class="cal-col-k">UTC+7</span></div>` +
+                      `</div>` +
+                      `<div class="cal-bar"><span class="cal-dow">${s.dow}</span><span class="cal-lunar">${s.lunar}</span></div>` +
+                      `<div class="cal-proverb">${s.proverb}</div>` +
+                      `</div><div class="cal-backface"><span class="cal-ghost">${s.d}</span></div></div>`
+                    ).join('') +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="cal-caption">Tết 2027</div>';
+            document.body.appendChild(ov);
+          }
+          void ov.offsetWidth;
+          ov.classList.add('is-on');
+          const pages = Array.from(ov.querySelectorAll('.cal-page[data-d]')).reverse();
+          pages.forEach((p, idx) => {
+            setTimeout(() => {
+              p.style.zIndex = String(20 - idx);
+              p.classList.add('is-flip');
+              if (idx === pages.length - 1) {
+                setTimeout(() => ov.classList.add('is-reveal'), 180);
+              }
+            }, 160 + idx * 185);
+          });
+          setTimeout(() => { window.location.href = url; }, 1220);
+          return;
+        }
+        setTimeout(() => { window.location.href = url; }, 190);
+      }
+
+      window.__navigateWithTransition = navigate;
+
+      document.querySelectorAll('a[href$=".html"]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          const href = link.getAttribute('href');
+          const cur = window.location.pathname.split('/').pop() || 'uses.html';
+          if (href === cur) {
+            e.preventDefault();
+            return;
+          }
+          e.preventDefault();
+          navigate(href, e);
+        });
+      });
+    })();
+
+    // 7. Command Palette (Ctrl/Cmd + K)
+    (function initCommandPalette() {
+      const backdrop = document.getElementById('cmd-backdrop');
+      const input = document.getElementById('cmd-input');
+      const listEl = document.getElementById('cmd-list');
+      const openBtn = document.getElementById('cmd-open-btn');
+      if (!backdrop || !input || !listEl) return;
+
+      const commands = [
+        { group: 'Nav', label: 'Go to Home', hint: 'index.html', keywords: 'home main index back', run: () => { if (window.__navigateWithTransition) window.__navigateWithTransition('index.html'); else window.location.href = 'index.html'; } },
+        { group: 'Nav', label: 'Open Projects', hint: 'projects.html', keywords: 'projects archive sgcity sealcore work', run: () => { if (window.__navigateWithTransition) window.__navigateWithTransition('projects.html'); else window.location.href = 'projects.html'; } },
+        { group: 'Nav', label: 'Open Tết Countdown', hint: 'newyear.html', keywords: 'tet new year countdown 2027 nam moi', run: () => { if (window.__navigateWithTransition) window.__navigateWithTransition('newyear.html'); else window.location.href = 'newyear.html'; } },
+        { group: 'Nav', label: 'Open Links', hint: 'links.html', keywords: 'links bio socials contact', run: () => { if (window.__navigateWithTransition) window.__navigateWithTransition('links.html'); else window.location.href = 'links.html'; } },
+        { group: 'Nav', label: 'Scroll to Top', hint: 'Uses', keywords: 'top uses gear setup', run: () => window.scrollTo({ top: 0, behavior: 'smooth' }) },
+
+        { group: 'Copy', label: 'Copy Server IP', hint: 'mc.swe3tie.qzz.io', keywords: 'ip minecraft server sgcity copy', run: async () => { await copyText('mc.swe3tie.qzz.io'); showToast('mc.swe3tie.qzz.io', 'COPIED'); } },
+        { group: 'Copy', label: 'Copy Discord', hint: 'swxtie.', keywords: 'discord username copy', run: async () => { await copyText('swxtie.'); showToast('swxtie.', 'COPIED'); } },
+        { group: 'Copy', label: 'Copy Email', hint: 'dradangsuy@gmail.com', keywords: 'email mail gmail copy', run: async () => { await copyText('dradangsuy@gmail.com'); showToast('dradangsuy@gmail.com', 'COPIED'); } },
+
+        { group: 'Link', label: 'Open SG City', hint: 'sgcity.swe3tie.qzz.io', keywords: 'sgcity web server', run: () => window.open('https://sgcity.swe3tie.qzz.io', '_blank', 'noreferrer') },
+        { group: 'Link', label: 'Open SealCore', hint: 'SEAL-frontier/SealCore', keywords: 'sealcore plugin github', run: () => window.open('https://github.com/SEAL-frontier/SealCore', '_blank', 'noreferrer') },
+        { group: 'Link', label: 'Open GitHub', hint: 'swe3tie', keywords: 'github code profile', run: () => window.open('https://github.com/swe3tie', '_blank', 'noreferrer') },
+        { group: 'Link', label: 'Open Discord Server', hint: 'discord.gg/yvC4smWyng', keywords: 'discord server invite', run: () => window.open('https://discord.gg/yvC4smWyng', '_blank', 'noreferrer') },
+        { group: 'Link', label: 'Open Facebook', hint: 'swxtie', keywords: 'facebook fb', run: () => window.open('https://facebook.com/swxtie', '_blank', 'noreferrer') },
+        { group: 'Link', label: 'Open Instagram', hint: 'ig.sw_', keywords: 'instagram ig', run: () => window.open('https://instagram.com/ig.sw_', '_blank', 'noreferrer') },
+        { group: 'Link', label: 'Open TikTok', hint: '.5th10._', keywords: 'tiktok', run: () => window.open('https://www.tiktok.com/@.5th10._', '_blank', 'noreferrer') }
+      ];
+
+      let filtered = commands.slice();
+      let activeIdx = 0;
+
+      function render() {
+        const q = input.value.trim().toLowerCase();
+        filtered = q
+          ? commands.filter((c) => `${c.group} ${c.label} ${c.hint} ${c.keywords}`.toLowerCase().includes(q))
+          : commands.slice();
+
+        if (activeIdx >= filtered.length) activeIdx = Math.max(0, filtered.length - 1);
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="cmd-empty">No matching command.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map((c, i) => `
+            <button type="button" class="cmd-item${i === activeIdx ? ' is-active' : ''}" data-idx="${i}" role="option" aria-selected="${i === activeIdx}">
+              <span class="cmd-item-left">
+                <span class="cmd-group">${c.group}</span>
+                <span>${c.label}</span>
+              </span>
+              <span class="cmd-hint">${c.hint}</span>
+            </button>
+          `)
+          .join('');
+
+        const activeEl = listEl.querySelector('.cmd-item.is-active');
+        if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+
+        listEl.querySelectorAll('.cmd-item').forEach((btn) => {
+          btn.addEventListener('mouseenter', () => {
+            activeIdx = Number(btn.dataset.idx);
+            listEl.querySelectorAll('.cmd-item').forEach((b, j) => b.classList.toggle('is-active', j === activeIdx));
+          });
+          btn.addEventListener('click', () => {
+            const cmd = filtered[Number(btn.dataset.idx)];
+            close();
+            if (cmd) cmd.run();
+          });
+        });
+      }
+
+      function open() {
+        window.__paletteOpen = true;
+        backdrop.classList.add('is-open');
+        backdrop.setAttribute('aria-hidden', 'false');
+        input.value = '';
+        activeIdx = 0;
+        render();
+        setTimeout(() => input.focus(), 20);
+      }
+
+      function close() {
+        window.__paletteOpen = false;
+        backdrop.classList.remove('is-open');
+        backdrop.setAttribute('aria-hidden', 'true');
+        input.blur();
+      }
+
+      function toggle() {
+        if (window.__paletteOpen) close();
+        else open();
+      }
+
+      if (openBtn) openBtn.addEventListener('click', open);
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) close();
+      });
+      input.addEventListener('input', () => {
+        activeIdx = 0;
+        render();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          toggle();
+          return;
+        }
+        if (!window.__paletteOpen) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          close();
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (filtered.length > 0) { activeIdx = (activeIdx + 1) % filtered.length; render(); }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (filtered.length > 0) { activeIdx = (activeIdx - 1 + filtered.length) % filtered.length; render(); }
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          const cmd = filtered[activeIdx];
+          close();
+          if (cmd) cmd.run();
+        }
+      });
+    })();
+    // Tab Title Easter Egg
+    (function initTabTitleEgg() {
+      const baseTitle = document.title;
+      const awayTitles = ['AFK — @swe3tie', 'come back :(', 'signal lost...'];
+      let backTimer = null;
+      document.addEventListener('visibilitychange', () => {
+        clearTimeout(backTimer);
+        if (document.hidden) {
+          document.title = awayTitles[Math.floor(Math.random() * awayTitles.length)];
+        } else {
+          document.title = 'welcome back — @swe3tie';
+          backTimer = setTimeout(() => { document.title = baseTitle; }, 1200);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
