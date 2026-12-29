@@ -362,6 +362,32 @@
       background-color: var(--tet-red-soft);
     }
 
+    /* === Language Switch (matching 404.html) === */
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-subtle);
+      background-color: rgba(14, 14, 17, 0.78);
+      border-radius: var(--radius-control);
+      padding: 2px;
+      margin-left: 4px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 5px 8px;
+      border-radius: 1px;
+      letter-spacing: 0.06em;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+    .lang-btn.active {
+      background-color: var(--tet-red);
+      color: #ffffff;
+    }
+
     /* === Countdown Grid === */
     .countdown-grid {
       display: grid;
@@ -578,6 +604,70 @@
       margin: 0;
     }
 
+    /* === Dramatic 2027 Midnight Flash & Hero Burst (GPU-only) === */
+    #ny-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 9995;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, rgba(243, 210, 143, 0.72) 0%, rgba(220, 76, 76, 0.38) 42%, transparent 78%);
+      opacity: 0;
+      will-change: opacity;
+      transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #ny-flash.is-flash {
+      opacity: 1;
+      transition: none;
+    }
+    #ny-burst {
+      position: fixed;
+      inset: 0;
+      z-index: 9994;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.86);
+      will-change: transform, opacity;
+      transition: opacity 650ms ease, transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #ny-burst.is-show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    #ny-burst.is-out {
+      opacity: 0;
+      transform: scale(1.12);
+      transition: opacity 900ms ease, transform 900ms ease;
+    }
+    #ny-burst-year {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(92px, 20vw, 220px);
+      line-height: 0.9;
+      color: #f3d28f;
+      letter-spacing: -0.02em;
+      text-shadow: 0 0 42px rgba(230, 184, 106, 0.55);
+    }
+    #ny-burst-sub {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: clamp(11px, 2vw, 14px);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #f4f4f5;
+    }
+    body.is-final-sec .unit-card {
+      border-color: rgba(220, 76, 76, 0.65);
+      background-color: rgba(28, 14, 16, 0.92);
+    }
+    body.is-celebrating .celebrate-banner {
+      border-color: rgba(230, 184, 106, 0.72);
+      box-shadow: 0 0 28px rgba(220, 76, 76, 0.18);
+    }
+
     /* === Footer === */
     footer {
       border-top: 1px solid var(--border-subtle);
@@ -690,6 +780,11 @@
 </head>
 <body>
   <div id="tet-enter" aria-hidden="true">Tết 2027</div>
+  <div id="ny-flash" aria-hidden="true"></div>
+  <div id="ny-burst" aria-hidden="true">
+    <span id="ny-burst-year">2027</span>
+    <span id="ny-burst-sub">Chúc mừng năm mới</span>
+  </div>
   <div id="flashbang" aria-hidden="true"></div>
   <div id="flashbang-text" aria-hidden="true">FLASHBANG!</div>
   <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
@@ -734,6 +829,10 @@
           <a href="newyear.html" class="active">Tết</a>
           <a href="links.html">Links</a>
           <button type="button" class="cmd-trigger" id="cmd-open-btn" aria-label="Open command palette">Ctrl K</button>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn active" data-lang="vi">VI</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
         </nav>
       </div>
     </header>
@@ -749,8 +848,8 @@
           <p class="lead" id="target-subtitle">Đếm ngược tới thời khắc giao thừa Dương lịch 2027.</p>
 
           <div class="mode-bar" role="group" aria-label="Chọn mốc đếm ngược">
-            <button type="button" class="mode-btn is-active" data-mode="solar">Dương lịch 2027</button>
-            <button type="button" class="mode-btn" data-mode="lunar">Tết Đinh Mùi (06/02)</button>
+            <button type="button" class="mode-btn is-active" data-mode="solar" id="btn-mode-solar">Dương lịch 2027</button>
+            <button type="button" class="mode-btn" data-mode="lunar" id="btn-mode-lunar">Tết Đinh Mùi (06/02)</button>
           </div>
         </div>
 
@@ -859,6 +958,12 @@
       }
     };
 
+    // [TEST] Preview 2027 5s after page load (set to null to restore real date)
+    const TEST_2027_IN_MS = null;
+    if (TEST_2027_IN_MS) {
+      MODES.solar.target = Date.now() + TEST_2027_IN_MS;
+    }
+
     let currentMode = 'solar';
     let celebrated = false;
     const daysEl = document.getElementById('cd-days');
@@ -916,6 +1021,8 @@
       progPctEl.textContent = `${pct.toFixed(3)}%`;
 
       if (diff <= 0) {
+        document.body.classList.remove('is-final-sec');
+        document.body.classList.add('is-celebrating');
         setDigit(daysEl, '00');
         setDigit(hoursEl, '00');
         setDigit(minsEl, '00');
@@ -924,11 +1031,13 @@
         bannerEl.classList.add('is-show');
         if (!celebrated) {
           celebrated = true;
-          launchFireworkSalvo();
+          triggerMidnightShow();
         }
         return;
       }
 
+      document.body.classList.toggle('is-final-sec', diff <= 3200);
+      document.body.classList.remove('is-celebrating');
       bannerEl.classList.remove('is-show');
       const totalSec = Math.floor(diff / 1000);
       setDigit(daysEl, pad(Math.floor(totalSec / 86400)));
@@ -993,14 +1102,23 @@
       'Chúc một năm nhiều cảm hứng, ít lỗi syntax và thật nhiều sức khỏe.',
       'Đinh Mùi hanh thông — build pass xanh mướt từ lần đầu.'
     ];
+    const WISHES_EN = [
+      'May every deploy succeed on the first try — zero midnight rollbacks.',
+      'Good health, full wallet, deep sleep, and light deadlines.',
+      'Clean code, zero bugs, 99.99% uptime, and green ping all year.',
+      'May all your side projects finally make it to production.',
+      'Fresh inspiration, fewer syntax errors, and great health.',
+      'Smooth Year of the Goat — green CI builds on the very first push.'
+    ];
     let lastWishIdx = -1;
     const wishTextEl = document.getElementById('wish-text');
     document.getElementById('wish-btn').addEventListener('click', () => {
       let idx;
       do { idx = Math.floor(Math.random() * WISHES.length); } while (idx === lastWishIdx && WISHES.length > 1);
       lastWishIdx = idx;
-      wishTextEl.textContent = WISHES[idx];
-      showToast('Đã rút 1 quẻ đầu năm', 'LỘC');
+      const pool = document.documentElement.lang === 'en' ? WISHES_EN : WISHES;
+      wishTextEl.textContent = pool[idx];
+      showToast(document.documentElement.lang === 'en' ? 'Drew a lucky wish!' : 'Đã rút 1 quẻ đầu năm', document.documentElement.lang === 'en' ? 'WISH' : 'LỘC');
     });
 
     // 4. Cursor + subtle wiggle
@@ -1164,23 +1282,81 @@
       }));
     }
 
-    function launchFirework(x, y) {
-      const palette = ['#dc4c4c', '#e6b86a', '#f4f4f5', '#f28b82'];
+    let ambientFwTimer = null;
+    function launchFirework(x, y, power = 1) {
+      const palette = ['#dc4c4c', '#e6b86a', '#f4f4f5', '#ff7b72', '#ffd166'];
       const color = palette[Math.floor(Math.random() * palette.length)];
-      const count = 42;
+      const coreColor = '#fff6d6';
+      const count = Math.round(52 * power);
+      // Expanding subtle shockwave ring on burst
+      shockwaves.push({ x, y, r: 4, maxR: 150 * power, alpha: 0.45 });
       for (let i = 0; i < count; i++) {
-        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
-        const spd = 1.6 + Math.random() * 3.8;
-        sparks.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, decay: 0.012 + Math.random() * 0.01, color });
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+        const spd = (2.1 + Math.random() * 4.4) * power;
+        const isCore = i % 4 === 0;
+        sparks.push({
+          x, y,
+          px: x, py: y,
+          vx: Math.cos(ang) * spd * (isCore ? 0.55 : 1),
+          vy: Math.sin(ang) * spd * (isCore ? 0.55 : 1),
+          life: 1,
+          decay: (isCore ? 0.015 : 0.01) + Math.random() * 0.008,
+          color: isCore ? coreColor : color,
+          size: isCore ? 2.5 : 3
+        });
       }
     }
 
-    function launchFireworkSalvo() {
-      for (let i = 0; i < 4; i++) {
+    function launchFireworkSalvo(count = 6, power = 1.05) {
+      for (let i = 0; i < count; i++) {
         setTimeout(() => {
-          launchFirework(canvas.width * (0.18 + Math.random() * 0.64), canvas.height * (0.16 + Math.random() * 0.34));
-        }, i * 280);
+          launchFirework(
+            canvas.width * (0.14 + Math.random() * 0.72),
+            canvas.height * (0.14 + Math.random() * 0.36),
+            power
+          );
+        }, i * 210);
       }
+    }
+
+    function triggerMidnightShow() {
+      // 1. Golden-crimson flash wave
+      const fl = document.getElementById('ny-flash');
+      const burst = document.getElementById('ny-burst');
+      const bYear = document.getElementById('ny-burst-year');
+      const bSub = document.getElementById('ny-burst-sub');
+      if (bYear) bYear.textContent = currentMode === 'lunar' ? 'Đinh Mùi' : '2027';
+      if (bSub) bSub.textContent = currentMode === 'lunar' ? 'Chúc mừng năm mới · Mùng 1 Tết' : 'Chúc mừng năm mới';
+      if (fl) {
+        fl.classList.add('is-flash');
+        setTimeout(() => fl.classList.remove('is-flash'), 80);
+      }
+      if (burst) {
+        burst.classList.remove('is-show', 'is-out');
+        void burst.offsetWidth;
+        burst.classList.add('is-show');
+        setTimeout(() => {
+          burst.classList.remove('is-show');
+          burst.classList.add('is-out');
+        }, 1700);
+      }
+      // 2. Swing both lanterns from midnight blast
+      lanternEls.forEach((L, i) => {
+        L.vel += (i === 0 ? -1 : 1) * 12;
+        L.hitFlash = 1;
+      });
+      // 3. Big opening fireworks salvo + continuous ambient show
+      launchFireworkSalvo(8, 1.2);
+      clearInterval(ambientFwTimer);
+      ambientFwTimer = setInterval(() => {
+        if (!document.hidden && document.body.classList.contains('is-celebrating')) {
+          launchFirework(
+            canvas.width * (0.12 + Math.random() * 0.76),
+            canvas.height * (0.12 + Math.random() * 0.38),
+            0.85 + Math.random() * 0.35
+          );
+        }
+      }, 1350);
     }
 
     document.getElementById('firework-btn').addEventListener('click', () => {
@@ -1222,13 +1398,21 @@
         }
       }
       if (!nodes.length) {
-        const cnt = Math.min(34, Math.max(16, Math.floor((canvas.width * canvas.height) / 48000)));
+        const cnt = Math.min(48, Math.max(24, Math.floor(canvas.width / 32)));
         nodes = Array.from({ length: cnt }, () => ({
           x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-          vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28,
-          size: 4 + Math.random() * 4, phase: Math.random() * Math.PI * 2,
-          speed: 0.015 + Math.random() * 0.02, depth: 0.4 + Math.random() * 0.6
+          vx: (Math.random() - 0.5) * 0.9, vy: (Math.random() - 0.5) * 0.9,
+          size: 3 + Math.random() * 4, phase: Math.random() * Math.PI * 2,
+          speed: 0.025 + Math.random() * 0.03, depth: 0.4 + Math.random() * 0.6
         }));
+      }
+      if (rings.length < 3) {
+        const maxR = Math.max(canvas.width, canvas.height) * 0.45;
+        rings = [
+          { r: 0, maxR },
+          { r: maxR * 0.15, maxR },
+          { r: maxR * 0.3, maxR }
+        ];
       }
       spawnPetals();
     }
@@ -1397,14 +1581,23 @@
         ctx.fillRect(p.x - hs, p.y - hs, p.size, p.size * 0.72);
       }
 
-      // Fireworks sparks
+      // Fireworks sparks with crisp motion trails
+      ctx.lineWidth = 1.6;
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
-        s.x += s.vx; s.y += s.vy; s.vy += 0.045; s.vx *= 0.985; s.vy *= 0.985; s.life -= s.decay;
+        s.px = s.x; s.py = s.y;
+        s.x += s.vx; s.y += s.vy; s.vy += 0.05; s.vx *= 0.982; s.vy *= 0.982; s.life -= s.decay;
         if (s.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = s.life * 0.7;
+        ctx.strokeStyle = s.color;
+        ctx.beginPath();
+        ctx.moveTo(s.px, s.py);
+        ctx.lineTo(s.x, s.y);
+        ctx.stroke();
         ctx.globalAlpha = s.life;
         ctx.fillStyle = s.color;
-        ctx.fillRect(s.x - 1.5, s.y - 1.5, 3, 3);
+        const sz = s.size || 3;
+        ctx.fillRect(s.x - sz * 0.5, s.y - sz * 0.5, sz, sz);
       }
       ctx.globalAlpha = 1;
 
@@ -1486,7 +1679,7 @@
         const q = input.value.trim().toLowerCase();
         filtered = q ? commands.filter((c) => `${c.group} ${c.label} ${c.hint} ${c.keywords}`.toLowerCase().includes(q)) : commands.slice();
         if (activeIdx >= filtered.length) activeIdx = Math.max(0, filtered.length - 1);
-        if (!filtered.length) { listEl.innerHTML = '<div class="cmd-empty">No matching command.</div>'; return; }
+        if (!filtered.length) { listEl.innerHTML = document.documentElement.lang === 'en' ? '<div class="cmd-empty">No matching command.</div>' : '<div class="cmd-empty">Chả tìm thấy lệnh nào khớp cả.</div>'; return; }
         listEl.innerHTML = filtered.map((c, i) => `<button type="button" class="cmd-item${i === activeIdx ? ' is-active' : ''}" data-idx="${i}"><span class="cmd-item-left"><span class="cmd-group">${c.group}</span><span>${c.label}</span></span><span class="cmd-hint">${c.hint}</span></button>`).join('');
         listEl.querySelectorAll('.cmd-item').forEach((btn) => {
           btn.addEventListener('mouseenter', () => { activeIdx = Number(btn.dataset.idx); listEl.querySelectorAll('.cmd-item').forEach((b, j) => b.classList.toggle('is-active', j === activeIdx)); });
@@ -1506,6 +1699,116 @@
         else if (e.key === 'ArrowUp' && filtered.length) { e.preventDefault(); activeIdx = (activeIdx - 1 + filtered.length) % filtered.length; render(); }
         else if (e.key === 'Enter') { e.preventDefault(); const c = filtered[activeIdx]; close(); if (c) c.run(); }
       });
+    })();
+
+    // 10. Language Switch (VI / EN matching 404.html)
+    (function initI18n() {
+      const I18N = {
+        vi: {
+          heading: 'Chúc mừng <em>năm mới.</em>',
+          solarBtn: 'Dương lịch 2027',
+          lunarBtn: 'Tết Đinh Mùi (06/02)',
+          days: 'Ngày', hours: 'Giờ', mins: 'Phút', secs: 'Giây',
+          wishTag: 'Lộc',
+          wishInit: 'Bấm "Rút lộc" để nhận một lời chúc đầu năm.',
+          wishBtn: 'Rút lộc',
+          fwBtn: 'Pháo hoa',
+          backHome: '← Back to Home',
+          celebrateP: 'An khang thịnh vượng · Vạn sự như ý · Code ít bug.',
+          solarBadge: 'Countdown · 01/01/2027 (UTC+7)',
+          solarSub: 'Đếm ngược tới thời khắc giao thừa Dương lịch 2027.',
+          solarProg: 'Tiến độ năm 2026',
+          solarDone: 'Chúc mừng năm mới 2027!',
+          lunarBadge: 'Tết Nguyên Đán · 06/02/2027 (UTC+7)',
+          lunarSub: 'Đếm ngược tới Mùng 1 Tết Đinh Mùi 2027.',
+          lunarProg: 'Tiến độ năm Bính Ngọ',
+          lunarDone: 'Chúc mừng năm mới Đinh Mùi!'
+        },
+        en: {
+          heading: 'Happy <em>New Year.</em>',
+          solarBtn: 'Solar 2027',
+          lunarBtn: 'Lunar New Year (Feb 6)',
+          days: 'Days', hours: 'Hours', mins: 'Minutes', secs: 'Seconds',
+          wishTag: 'Wish',
+          wishInit: 'Click "Lucky Wish" to draw a New Year fortune.',
+          wishBtn: 'Lucky Wish',
+          fwBtn: 'Fireworks',
+          backHome: '← Back to Home',
+          celebrateP: 'Good health · Prosperity · Fewer bugs in prod.',
+          solarBadge: 'Countdown · Jan 1, 2027 (UTC+7)',
+          solarSub: 'Counting down to New Year 2027 (UTC+7).',
+          solarProg: '2026 Progress',
+          solarDone: 'Happy New Year 2027!',
+          lunarBadge: 'Lunar New Year · Feb 6, 2027 (UTC+7)',
+          lunarSub: 'Counting down to the Year of the Goat (Đinh Mùi).',
+          lunarProg: 'Year of the Horse Progress',
+          lunarDone: 'Happy Lunar New Year!'
+        }
+      };
+
+      const h1El = document.querySelector('h1');
+      const labels = document.querySelectorAll('.unit-label');
+      const wishTagEl = document.querySelector('.wish-tag');
+      const wishBtnEl = document.getElementById('wish-btn');
+      const fwBtnEl = document.getElementById('firework-btn');
+      const backEl = document.querySelector('footer a[href$=".html"]');
+      const celPEl = document.querySelector('#celebrate-banner p');
+      const solarBtnEl = document.getElementById('btn-mode-solar');
+      const lunarBtnEl = document.getElementById('btn-mode-lunar');
+
+      function applyLang(lang) {
+        const d = I18N[lang] || I18N.vi;
+        document.documentElement.lang = lang;
+        MODES.solar.badge = d.solarBadge;
+        MODES.solar.subtitle = d.solarSub;
+        MODES.solar.progLabel = d.solarProg;
+        MODES.solar.doneTitle = d.solarDone;
+        MODES.lunar.badge = d.lunarBadge;
+        MODES.lunar.subtitle = d.lunarSub;
+        MODES.lunar.progLabel = d.lunarProg;
+        MODES.lunar.doneTitle = d.lunarDone;
+
+        if (h1El) h1El.innerHTML = d.heading;
+        if (solarBtnEl) solarBtnEl.textContent = d.solarBtn;
+        if (lunarBtnEl) lunarBtnEl.textContent = d.lunarBtn;
+        if (labels.length === 4) {
+          labels[0].textContent = d.days;
+          labels[1].textContent = d.hours;
+          labels[2].textContent = d.mins;
+          labels[3].textContent = d.secs;
+        }
+        if (wishTagEl) wishTagEl.textContent = d.wishTag;
+        if (wishBtnEl) wishBtnEl.textContent = d.wishBtn;
+        if (fwBtnEl) fwBtnEl.textContent = d.fwBtn;
+        if (backEl) backEl.textContent = d.backHome;
+        if (celPEl) celPEl.textContent = d.celebrateP;
+        if (lastWishIdx === -1 && wishTextEl) wishTextEl.textContent = d.wishInit;
+        else if (lastWishIdx >= 0 && wishTextEl) wishTextEl.textContent = (lang === 'en' ? WISHES_EN : WISHES)[lastWishIdx];
+        const cmdInNy = document.getElementById('cmd-input');
+        if (cmdInNy) cmdInNy.placeholder = lang === 'en' ? 'Type a command or search...' : 'Gõ lệnh đi bro...';
+        const cmdFootNy = document.querySelector('.cmd-foot span:first-child');
+        if (cmdFootNy) cmdFootNy.textContent = lang === 'en' ? '↑↓ navigate · enter run' : '↑↓ chọn · enter quất luôn';
+
+        const cfg = MODES[currentMode];
+        if (badgeEl) badgeEl.textContent = cfg.badge;
+        if (subEl) subEl.textContent = cfg.subtitle;
+        if (progLabelEl) progLabelEl.textContent = cfg.progLabel;
+        if (bannerTitleEl && document.body.classList.contains('is-celebrating')) {
+          bannerTitleEl.textContent = cfg.doneTitle;
+        }
+
+        document.querySelectorAll('.lang-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.lang === lang);
+        });
+        try { localStorage.setItem('swe3tie_newyear_lang', lang); } catch {}
+      }
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+      });
+      let savedLang = 'vi';
+      try { savedLang = localStorage.getItem('swe3tie_newyear_lang') || 'vi'; } catch {}
+      applyLang(savedLang === 'en' ? 'en' : 'vi');
     })();
 
     // 9. Tab Title Easter Egg

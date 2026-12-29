@@ -2370,6 +2370,34 @@
       font-family: var(--font-serif); font-style: italic; font-size: 32px;
       color: #e6b86a; letter-spacing: 0.04em;
     }
+  
+    /* === Language Switch (shared with 404.html) === */
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-subtle);
+      background-color: rgba(14, 14, 17, 0.78);
+      border-radius: var(--radius-control);
+      padding: 2px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 4px 7px;
+      border-radius: 1px;
+      letter-spacing: 0.06em;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+    .lang-btn.active {
+      background-color: var(--text-primary);
+      color: var(--text-inverted);
+    }
+    body.light-mode .lang-switch {
+      background-color: rgba(255, 255, 255, 0.88);
+    }
   </style>
   <script id="page-prefetch">(function(){if(!/^https?:/.test(location.protocol))return;var cur=(location.pathname.split("/").pop()||"index.html");var all=["index.html","projects.html","uses.html","links.html","newyear.html"];function run(){all.forEach(function(p){if(p===cur)return;var l=document.createElement("link");l.rel="prefetch";l.href=p;l.as="document";document.head.appendChild(l);fetch(p,{priority:"low",credentials:"same-origin"}).catch(function(){});});}if("requestIdleCallback" in window)requestIdleCallback(run,{timeout:1500});else setTimeout(run,600);})();</script>
 </head>
@@ -2400,6 +2428,10 @@
           <a href="newyear.html">Tết</a>
           <a href="links.html">Links</a>
           <button type="button" class="cmd-trigger" id="cmd-open-btn" aria-label="Open command palette">Ctrl K</button>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn active" data-lang="vi">VI</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
         </nav>
       </div>
     </header>
@@ -2672,7 +2704,7 @@
       <div class="egg-game-wrap">
         <div class="egg-game-hud">
           <span>BLOCK JUMP</span>
-          <span>SCORE <strong id="egg-score">000</strong> · BEST <strong id="egg-best">000</strong></span>
+          <span><span class="egg-hud-label-score">SCORE</span> <strong id="egg-score">000</strong> · <span class="egg-hud-label-best">BEST</span> <strong id="egg-best">000</strong></span>
         </div>
         <canvas id="egg-game-canvas" width="440" height="112" aria-label="Block Jump mini-game"></canvas>
       </div>
@@ -2738,15 +2770,26 @@
   </div>
 
   <script>
+    // 0. Shared Language State (VI / EN)
+    window.__lang = (function () {
+      try {
+        const l = localStorage.getItem('swe3tie_lang') || localStorage.getItem('swe3tie_newyear_lang') || 'en';
+        return (l === 'vi' || l === 'en') ? l : 'en';
+      } catch { return 'en'; }
+    })();
+    window.__onLangChange = window.__onLangChange || [];
+    function L(vi, en) { return window.__lang === 'vi' ? vi : en; }
+
     // 1. Live Age Counter
     const ageEl = document.getElementById('age-counter');
     const birthTime = new Date('2012-10-05T00:00:00Z').getTime();
     function updateAge() {
       const years = (Date.now() - birthTime) / (1000 * 60 * 60 * 24 * 365.2425);
-      if (ageEl) ageEl.textContent = `${years.toFixed(8)} years old`;
+      if (ageEl) ageEl.textContent = `${years.toFixed(8)} ${L('tuổi', 'years old')}`;
     }
     updateAge();
     setInterval(updateAge, 50);
+    window.__onLangChange.push(updateAge);
 
     // 2. UTC & Local Clock
     const utcEl = document.getElementById('utc-time');
@@ -2770,6 +2813,21 @@
       const dotEl = document.getElementById('sgcity-dot');
       const textEl = document.getElementById('sgcity-status-text');
       if (!dotEl || !textEl) return;
+      let statusState = { type: 'checking', online: 0, max: '?' };
+
+      function applyStatus() {
+        if (statusState.type === 'online') {
+          textEl.textContent = `${L('Đang chạy', 'Live')} · ${statusState.online}/${statusState.max}`;
+        } else if (statusState.type === 'offline') {
+          textEl.textContent = L('Sập rồi', 'Offline');
+        } else if (statusState.type === 'fallback') {
+          textEl.textContent = L('Đang chạy', 'Live');
+        } else {
+          textEl.textContent = L('Đang check...', 'Checking');
+        }
+      }
+      applyStatus();
+      window.__onLangChange.push(applyStatus);
 
       async function check() {
         try {
@@ -2779,18 +2837,17 @@
           if (data && data.online) {
             dotEl.classList.remove('is-offline');
             dotEl.classList.add('is-online');
-            const online = data.players?.online ?? 0;
-            const max = data.players?.max ?? '?';
-            textEl.textContent = `Live · ${online}/${max}`;
+            statusState = { type: 'online', online: data.players?.online ?? 0, max: data.players?.max ?? '?' };
           } else {
             dotEl.classList.remove('is-online');
             dotEl.classList.add('is-offline');
-            textEl.textContent = 'Offline';
+            statusState = { type: 'offline' };
           }
         } catch {
           dotEl.classList.remove('is-online', 'is-offline');
-          textEl.textContent = 'Live';
+          statusState = { type: 'fallback' };
         }
+        applyStatus();
       }
 
       check();
@@ -2818,6 +2875,11 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2000);
       }
+      window.__onLangChange.push(() => {
+        document.querySelectorAll('.copy-btn[data-copy]:not(.is-copied)').forEach((btn) => {
+          btn.textContent = L('Chép', 'Copy');
+        });
+      });
 
       async function copyText(text) {
         if (navigator.clipboard && window.isSecureContext) {
@@ -2849,12 +2911,11 @@
           const val = btn.getAttribute('data-copy');
           if (!val) return;
           await copyText(val);
-          showToast(val, 'COPIED');
-          const prev = btn.textContent;
-          btn.textContent = 'Done';
+          showToast(val, L('ĐÃ CHÉP', 'COPIED'));
+          btn.textContent = L('Xong', 'Done');
           btn.classList.add('is-copied');
           setTimeout(() => {
-            btn.textContent = prev;
+            btn.textContent = L('Chép', 'Copy');
             btn.classList.remove('is-copied');
           }, 1200);
         });
@@ -3929,17 +3990,19 @@
         const titleEl = eggEl ? eggEl.querySelector('.egg-title') : null;
         const copyEl = eggEl ? eggEl.querySelector('.egg-copy') : null;
         const chipEl = eggEl ? eggEl.querySelector('.egg-chip strong') : null;
+        const isVi = window.__lang === 'vi';
+        window.__eggMode = fromGravity ? 'gravity' : 'floor';
         if (fromGravity) {
-          if (eyebrowEl) eyebrowEl.textContent = 'OUT OF BOUNDS · KINETIC BREACH';
-          if (titleEl) titleEl.innerHTML = 'You smashed the <em>page.</em>';
-          if (copyEl) copyEl.innerHTML = 'Dropping heavy UI straight through the floor?<br />Nice throw — welcome to the white void.';
+          if (eyebrowEl) eyebrowEl.textContent = isVi ? 'VA ĐẬP KINETIC · THỦNG SÀN' : 'OUT OF BOUNDS · KINETIC BREACH';
+          if (titleEl) titleEl.innerHTML = isVi ? 'Đập nát luôn cái <em>trang.</em>' : 'You smashed the <em>page.</em>';
+          if (copyEl) copyEl.innerHTML = isVi ? 'Cầm cả cục UI phang thẳng xuống sàn luôn hả bro?<br />Quả ném hơi bị lực đấy — chào mừng xuống tầng hầm.' : 'Dropping heavy UI straight through the floor?<br />Nice throw — welcome to the white void.';
           if (chipEl) chipEl.textContent = 'heavy_impact';
           if (window.__unlockAchievement) window.__unlockAchievement('heavy_impact');
-          if (window.__showToast) window.__showToast('HEAVY IMPACT', 'BREACH');
+          if (window.__showToast) window.__showToast(isVi ? 'VA ĐẬP MẠNH VÃI' : 'HEAVY IMPACT', isVi ? 'THỦNG SÀN' : 'BREACH');
         } else {
-          if (eyebrowEl) eyebrowEl.textContent = 'OUT OF BOUNDS · 0xB0770M';
-          if (titleEl) titleEl.innerHTML = 'You broke the <em>page.</em>';
-          if (copyEl) copyEl.innerHTML = 'I told you I make, bake and break software.<br />Congrats — you scrolled right through the floor.';
+          if (eyebrowEl) eyebrowEl.textContent = isVi ? 'RƠI KHỎI BẢN ĐỒ · 0xB0770M' : 'OUT OF BOUNDS · 0xB0770M';
+          if (titleEl) titleEl.innerHTML = isVi ? 'Lăn kiểu gì thủng luôn cái <em>sàn.</em>' : 'You broke the <em>page.</em>';
+          if (copyEl) copyEl.innerHTML = isVi ? 'Đã cảnh báo là mình chuyên phá đồ mà không tin.<br />Rơi xuống đây rồi thì chơi tạm cái game nhảy đi :p' : 'I told you I make, bake and break software.<br />Congrats — you scrolled right through the floor.';
           if (chipEl) chipEl.textContent = 'floor_breaker';
           if (window.__unlockAchievement) window.__unlockAchievement('floor_breaker');
         }
@@ -4270,51 +4333,61 @@
       const openBtn = document.getElementById('cmd-open-btn');
       if (!backdrop || !input || !listEl) return;
 
+      function pick(pair) { return window.__lang === 'vi' ? pair[0] : pair[1]; }
+
       const commands = [
-        { group: 'Nav', label: 'Go to Top', hint: 'Hero', keywords: 'home top hero', run: () => { if (window.__closeEasterEgg) window.__closeEasterEgg(); if (window.__goToSection) window.__goToSection(0); } },
-        { group: 'Nav', label: 'Go to Projects', hint: '#projects', keywords: 'projects sgcity sealcore', run: () => { if (window.__closeEasterEgg) window.__closeEasterEgg(); if (window.__goToSection) window.__goToSection(1); } },
-        { group: 'Nav', label: 'Go to About', hint: '#about', keywords: 'about now stack', run: () => { if (window.__closeEasterEgg) window.__closeEasterEgg(); if (window.__goToSection) window.__goToSection(2); } },
-        { group: 'Nav', label: 'Go to Contact', hint: '#contact', keywords: 'contact social links', run: () => { if (window.__closeEasterEgg) window.__closeEasterEgg(); if (window.__goToSection) window.__goToSection(3); } },
-        { group: 'Nav', label: 'Open Projects', hint: 'projects.html', keywords: 'projects archive sgcity sealcore work', run: () => { if (window.__navigateWithTransition) window.__navigateWithTransition('projects.html'); else window.location.href = 'projects.html'; } },
-        { group: 'Nav', label: 'Open Uses', hint: 'uses.html', keywords: 'uses gear setup hardware software stack', run: () => { if (window.__navigateWithTransition) window.__navigateWithTransition('uses.html'); else window.location.href = 'uses.html'; } },
-        { group: 'Nav', label: 'Open Tết Countdown', hint: 'newyear.html', keywords: 'tet new year countdown 2027 nam moi', run: () => { if (window.__navigateWithTransition) window.__navigateWithTransition('newyear.html'); else window.location.href = 'newyear.html'; } },
-        { group: 'Nav', label: 'Open Links', hint: 'links.html', keywords: 'links bio socials contact', run: () => { if (window.__navigateWithTransition) window.__navigateWithTransition('links.html'); else window.location.href = 'links.html'; } },
+        { group: ['Điều hướng', 'Nav'], label: ['Lên đầu trang', 'Go to Top'], hint: ['Mở đầu', 'Hero'], keywords: 'home top hero lên đầu trang chủ', run: () => { if (window.__closeEasterEgg) window.__closeEasterEgg(); if (window.__goToSection) window.__goToSection(0); } },
+        { group: ['Điều hướng', 'Nav'], label: ['Tới phần Dự án', 'Go to Projects'], hint: ['#projects', '#projects'], keywords: 'projects sgcity sealcore dự án', run: () => { if (window.__closeEasterEgg) window.__closeEasterEgg(); if (window.__goToSection) window.__goToSection(1); } },
+        { group: ['Điều hướng', 'Nav'], label: ['Tới phần Giới thiệu', 'Go to About'], hint: ['#about', '#about'], keywords: 'about now stack giới thiệu đồ nghề', run: () => { if (window.__closeEasterEgg) window.__closeEasterEgg(); if (window.__goToSection) window.__goToSection(2); } },
+        { group: ['Điều hướng', 'Nav'], label: ['Tới phần Liên hệ', 'Go to Contact'], hint: ['#contact', '#contact'], keywords: 'contact social links liên hệ', run: () => { if (window.__closeEasterEgg) window.__closeEasterEgg(); if (window.__goToSection) window.__goToSection(3); } },
+        { group: ['Điều hướng', 'Nav'], label: ['Mở trang Dự án', 'Open Projects'], hint: ['projects.html', 'projects.html'], keywords: 'projects archive sgcity sealcore work dự án', run: () => { if (window.__navigateWithTransition) window.__navigateWithTransition('projects.html'); else window.location.href = 'projects.html'; } },
+        { group: ['Điều hướng', 'Nav'], label: ['Mở trang Đồ nghề', 'Open Uses'], hint: ['uses.html', 'uses.html'], keywords: 'uses gear setup hardware software stack đồ nghề', run: () => { if (window.__navigateWithTransition) window.__navigateWithTransition('uses.html'); else window.location.href = 'uses.html'; } },
+        { group: ['Điều hướng', 'Nav'], label: ['Mở đếm ngược Tết', 'Open Tết Countdown'], hint: ['newyear.html', 'newyear.html'], keywords: 'tet new year countdown 2027 nam moi tết', run: () => { if (window.__navigateWithTransition) window.__navigateWithTransition('newyear.html'); else window.location.href = 'newyear.html'; } },
+        { group: ['Điều hướng', 'Nav'], label: ['Mở trang Liên kết', 'Open Links'], hint: ['links.html', 'links.html'], keywords: 'links bio socials contact liên kết', run: () => { if (window.__navigateWithTransition) window.__navigateWithTransition('links.html'); else window.location.href = 'links.html'; } },
 
-        { group: 'Copy', label: 'Copy Server IP', hint: 'mc.swe3tie.qzz.io', keywords: 'ip minecraft server sgcity copy', run: async () => { if (window.__copyText) await window.__copyText('mc.swe3tie.qzz.io'); if (window.__showToast) window.__showToast('mc.swe3tie.qzz.io', 'COPIED'); } },
-        { group: 'Copy', label: 'Copy Discord', hint: 'swxtie.', keywords: 'discord username copy', run: async () => { if (window.__copyText) await window.__copyText('swxtie.'); if (window.__showToast) window.__showToast('swxtie.', 'COPIED'); } },
-        { group: 'Copy', label: 'Copy Email', hint: 'dradangsuy@gmail.com', keywords: 'email mail gmail copy', run: async () => { if (window.__copyText) await window.__copyText('dradangsuy@gmail.com'); if (window.__showToast) window.__showToast('dradangsuy@gmail.com', 'COPIED'); } },
+        { group: ['Chép', 'Copy'], label: ['Chép IP Server', 'Copy Server IP'], hint: ['mc.swe3tie.qzz.io', 'mc.swe3tie.qzz.io'], keywords: 'ip minecraft server sgcity copy chép', run: async () => { if (window.__copyText) await window.__copyText('mc.swe3tie.qzz.io'); if (window.__showToast) window.__showToast('mc.swe3tie.qzz.io', L('ĐÃ CHÉP', 'COPIED')); } },
+        { group: ['Chép', 'Copy'], label: ['Chép Discord', 'Copy Discord'], hint: ['swxtie.', 'swxtie.'], keywords: 'discord username copy chép', run: async () => { if (window.__copyText) await window.__copyText('swxtie.'); if (window.__showToast) window.__showToast('swxtie.', L('ĐÃ CHÉP', 'COPIED')); } },
+        { group: ['Chép', 'Copy'], label: ['Chép Email', 'Copy Email'], hint: ['dradangsuy@gmail.com', 'dradangsuy@gmail.com'], keywords: 'email mail gmail copy chép', run: async () => { if (window.__copyText) await window.__copyText('dradangsuy@gmail.com'); if (window.__showToast) window.__showToast('dradangsuy@gmail.com', L('ĐÃ CHÉP', 'COPIED')); } },
 
-        { group: 'Link', label: 'Open SG City', hint: 'sgcity.swe3tie.qzz.io', keywords: 'sgcity web server', run: () => window.open('https://sgcity.swe3tie.qzz.io', '_blank', 'noreferrer') },
-        { group: 'Link', label: 'Open SealCore', hint: 'SEAL-frontier/SealCore', keywords: 'sealcore plugin github', run: () => window.open('https://github.com/SEAL-frontier/SealCore', '_blank', 'noreferrer') },
-        { group: 'Link', label: 'Open GitHub', hint: 'swe3tie', keywords: 'github code profile', run: () => window.open('https://github.com/swe3tie', '_blank', 'noreferrer') },
-        { group: 'Link', label: 'Open Discord Server', hint: 'discord.gg/yvC4smWyng', keywords: 'discord server invite', run: () => window.open('https://discord.gg/yvC4smWyng', '_blank', 'noreferrer') },
-        { group: 'Link', label: 'Open Facebook', hint: 'swxtie', keywords: 'facebook fb', run: () => window.open('https://facebook.com/swxtie', '_blank', 'noreferrer') },
-        { group: 'Link', label: 'Open Instagram', hint: 'ig.sw_', keywords: 'instagram ig', run: () => window.open('https://instagram.com/ig.sw_', '_blank', 'noreferrer') },
-        { group: 'Link', label: 'Open TikTok', hint: '.5th10._', keywords: 'tiktok', run: () => window.open('https://www.tiktok.com/@.5th10._', '_blank', 'noreferrer') },
+        { group: ['Liên kết', 'Link'], label: ['Mở SG City', 'Open SG City'], hint: ['sgcity.swe3tie.qzz.io', 'sgcity.swe3tie.qzz.io'], keywords: 'sgcity web server', run: () => window.open('https://sgcity.swe3tie.qzz.io', '_blank', 'noreferrer') },
+        { group: ['Liên kết', 'Link'], label: ['Mở SealCore', 'Open SealCore'], hint: ['SEAL-frontier/SealCore', 'SEAL-frontier/SealCore'], keywords: 'sealcore plugin github', run: () => window.open('https://github.com/SEAL-frontier/SealCore', '_blank', 'noreferrer') },
+        { group: ['Liên kết', 'Link'], label: ['Mở GitHub', 'Open GitHub'], hint: ['swe3tie', 'swe3tie'], keywords: 'github code profile', run: () => window.open('https://github.com/swe3tie', '_blank', 'noreferrer') },
+        { group: ['Liên kết', 'Link'], label: ['Vào server Discord', 'Open Discord Server'], hint: ['discord.gg/yvC4smWyng', 'discord.gg/yvC4smWyng'], keywords: 'discord server invite', run: () => window.open('https://discord.gg/yvC4smWyng', '_blank', 'noreferrer') },
+        { group: ['Liên kết', 'Link'], label: ['Mở Facebook', 'Open Facebook'], hint: ['swxtie', 'swxtie'], keywords: 'facebook fb', run: () => window.open('https://facebook.com/swxtie', '_blank', 'noreferrer') },
+        { group: ['Liên kết', 'Link'], label: ['Mở Instagram', 'Open Instagram'], hint: ['ig.sw_', 'ig.sw_'], keywords: 'instagram ig', run: () => window.open('https://instagram.com/ig.sw_', '_blank', 'noreferrer') },
+        { group: ['Liên kết', 'Link'], label: ['Mở TikTok', 'Open TikTok'], hint: ['.5th10._', '.5th10._'], keywords: 'tiktok', run: () => window.open('https://www.tiktok.com/@.5th10._', '_blank', 'noreferrer') },
 
-        { group: 'Fun', label: 'Achievements', hint: 'View unlocked progress', keywords: 'achievements ach stats progress trophy', run: () => { if (window.__openAchievements) window.__openAchievements(); } }
+        { group: ['Giải trí', 'Fun'], label: ['Thành tựu', 'Achievements'], hint: ['Xem tiến độ mở khóa', 'View unlocked progress'], keywords: 'achievements ach stats progress trophy thành tựu', run: () => { if (window.__openAchievements) window.__openAchievements(); } }
       ];
 
       const secretBreakCommand = {
-        group: '???',
-        label: 'break',
-        hint: 'Shatter the floor',
+        group: ['???', '???'],
+        label: ['break', 'break'],
+        hint: ['Đập thủng sàn nhà', 'Shatter the floor'],
+        keywords: 'break shatter floor thủng sàn phá',
         run: () => { if (window.__triggerPageBreak) window.__triggerPageBreak(); }
       };
 
       const secretGravityCommand = {
-        group: '???',
-        label: 'gravity',
-        hint: 'Drop & drag everything',
+        group: ['???', '???'],
+        label: ['gravity', 'gravity'],
+        hint: ['Thả rơi & quăng tung mọi thứ', 'Drop & drag everything'],
+        keywords: 'gravity zero g rơi quăng trọng lực',
         run: () => { if (window.__toggleGravity) window.__toggleGravity(); }
       };
 
       const secretBlackoutCommand = {
-        group: '???',
-        label: 'blackout',
-        hint: 'Turn off the lights',
+        group: ['???', '???'],
+        label: ['blackout', 'blackout'],
+        hint: ['Tắt đèn tổng', 'Turn off the lights'],
+        keywords: 'blackout dark flashlight tắt đèn tối',
         run: () => { if (window.__toggleBlackout) window.__toggleBlackout(); }
       };
+
+      function searchBlob(c) {
+        const arr = (x) => Array.isArray(x) ? x.join(' ') : (x || '');
+        return `${arr(c.group)} ${arr(c.label)} ${arr(c.hint)} ${c.keywords || ''}`.toLowerCase();
+      }
 
       let filtered = commands.slice();
       let activeIdx = 0;
@@ -4329,14 +4402,14 @@
           filtered = [secretBlackoutCommand];
         } else {
           filtered = q
-            ? commands.filter((c) => `${c.group} ${c.label} ${c.hint} ${c.keywords}`.toLowerCase().includes(q))
+            ? commands.filter((c) => searchBlob(c).includes(q))
             : commands.slice();
         }
 
         if (activeIdx >= filtered.length) activeIdx = Math.max(0, filtered.length - 1);
 
         if (filtered.length === 0) {
-          listEl.innerHTML = '<div class="cmd-empty">No matching command.</div>';
+          listEl.innerHTML = `<div class="cmd-empty">${L('Chả tìm thấy lệnh nào khớp cả.', 'No matching command.')}</div>`;
           return;
         }
 
@@ -4344,10 +4417,10 @@
           .map((c, i) => `
             <button type="button" class="cmd-item${i === activeIdx ? ' is-active' : ''}" data-idx="${i}" role="option" aria-selected="${i === activeIdx}">
               <span class="cmd-item-left">
-                <span class="cmd-group">${c.group}</span>
-                <span>${c.label}</span>
+                <span class="cmd-group">${pick(c.group)}</span>
+                <span>${pick(c.label)}</span>
               </span>
-              <span class="cmd-hint">${c.hint}</span>
+              <span class="cmd-hint">${pick(c.hint)}</span>
             </button>
           `)
           .join('');
@@ -4431,6 +4504,9 @@
           if (cmd) cmd.run();
         }
       });
+      window.__onLangChange.push(() => {
+        if (window.__paletteOpen) render();
+      });
     })();
 
     // 8. Right Page Indicator Rail
@@ -4493,7 +4569,7 @@
           flashEl.classList.add('is-flash');
           document.body.classList.add('light-mode');
           if (window.__unlockAchievement) window.__unlockAchievement('flashbanged');
-          if (window.__showToast) window.__showToast('LIGHT MODE', 'FLASHBANG');
+          if (window.__showToast) window.__showToast(L('CHẾ ĐỘ SÁNG', 'LIGHT MODE'), L('LÓA MẮT', 'FLASHBANG'));
           // Show "FLASHBANG!" immediately BEHIND the fading white overlay so it emerges through the white haze
           if (flashTextEl) {
             flashTextEl.classList.remove('is-out');
@@ -4512,7 +4588,7 @@
         } else {
           if (flashTextEl) flashTextEl.classList.remove('is-show', 'is-out');
           document.body.classList.remove('light-mode');
-          if (window.__showToast) window.__showToast('DARK MODE', 'MODE');
+          if (window.__showToast) window.__showToast(L('CHẾ ĐỘ TỐI', 'DARK MODE'), L('CHẾ ĐỘ', 'MODE'));
         }
       }
 
@@ -4651,11 +4727,13 @@
           gCtx.fillStyle = 'rgba(7, 7, 9, 0.58)';
           gCtx.font = "500 10px 'JetBrains Mono', ui-monospace, monospace";
           gCtx.textAlign = 'center';
-          const msg = state === 'idle' ? 'PRESS SPACE OR TAP TO JUMP' : 'GAME OVER · PRESS SPACE / TAP';
+          const msg = state === 'idle' ? L('BẤM SPACE HOẶC CHẠM ĐỂ NHẢY', 'PRESS SPACE OR TAP TO JUMP') : L('TẠCH RỒI · BẤM SPACE / CHẠM ĐỂ CHƠI LẠI', 'GAME OVER · PRESS SPACE / TAP');
           gCtx.fillText(msg, W / 2, 34);
           gCtx.textAlign = 'left';
         }
       }
+      window.__redrawEggGame = drawFrame;
+      window.__onLangChange.push(drawFrame);
 
       function step(now) {
         if (!window.__isEggOpen || !window.__isEggOpen()) {
@@ -5231,7 +5309,7 @@
         window.addEventListener('pointerup', onPointerUp);
         window.addEventListener('pointercancel', onPointerUp);
         document.addEventListener('click', onClickCapture, true);
-        if (window.__showToast) window.__showToast('ON', 'GRAVITY');
+        if (window.__showToast) window.__showToast(L('BẬT', 'ON'), L('TRỌNG LỰC', 'GRAVITY'));
         if (window.__unlockAchievement) window.__unlockAchievement('gravity_kid');
         // Fast camera whoosh down to the last section to watch everything rain & pile up
         if (window.__goToSection) window.__goToSection(sections.length - 1);
@@ -5269,7 +5347,7 @@
         window.removeEventListener('pointercancel', onPointerUp);
         document.removeEventListener('click', onClickCapture, true);
         if (window.__updateScrollReveals) window.__updateScrollReveals();
-        if (window.__showToast) window.__showToast('OFF', 'GRAVITY');
+        if (window.__showToast) window.__showToast(L('TẮT', 'OFF'), L('TRỌNG LỰC', 'GRAVITY'));
       }
 
       function disableGravity() {
@@ -5293,7 +5371,7 @@
           barEl.setAttribute('aria-hidden', 'true');
         }
         if (window.__goToSection) window.__goToSection(originSectionIdx);
-        if (window.__showToast) window.__showToast('RESTORING...', 'GRAVITY');
+        if (window.__showToast) window.__showToast(L('ĐANG TRẢ VỀ CHỖ CŨ...', 'RESTORING...'), L('TRỌNG LỰC', 'GRAVITY'));
       }
 
       window.__shockwaveGravity = function (ox, oy, radius) {
@@ -5402,9 +5480,9 @@
         document.body.classList.toggle('blackout-on', on);
         if (on) {
           if (window.__unlockAchievement) window.__unlockAchievement('night_owl');
-          if (window.__showToast) window.__showToast('ON', 'BLACKOUT');
+          if (window.__showToast) window.__showToast(L('BẬT', 'ON'), L('TẮT ĐÈN', 'BLACKOUT'));
         } else {
-          if (window.__showToast) window.__showToast('OFF', 'BLACKOUT');
+          if (window.__showToast) window.__showToast(L('TẮT', 'OFF'), L('TẮT ĐÈN', 'BLACKOUT'));
         }
       };
 
@@ -5426,12 +5504,12 @@
 
       const STORAGE_KEY = 'swe3tie_achievements';
       const catalog = [
-        { id: 'floor_breaker', name: 'floor_breaker', desc: 'Scroll or swipe hard through the bottom floor.', hint: 'Nothing stops you past the last line — except the floor.' },
-        { id: 'heavy_impact', name: 'heavy_impact', desc: 'Smash through the floor using a card in gravity.', hint: 'Weight makes a louder argument than a finger.' },
-        { id: 'flashbanged', name: 'flashbanged', desc: 'Click "swe3tie" 5 times to trigger Light Mode.', hint: 'Five knocks wake a very bright mistake.' },
-        { id: 'shockwave', name: 'shockwave', desc: 'Hold empty background for 1.1s to fire a pulse.', hint: 'Stillness on empty space builds a quiet storm.' },
-        { id: 'gravity_kid', name: 'gravity_kid', desc: 'Activate the gravity physics playground.', hint: 'Ask the prompt for what keeps the moon close.' },
-        { id: 'night_owl', name: 'night_owl', desc: 'Turn on Blackout flashlight mode.', hint: 'Only one circle survives when the room forgets the sun.' }
+        { id: 'floor_breaker', name: 'floor_breaker', desc: ['Lăn hoặc vuốt mạnh xuyên thủng luôn cái sàn cuối trang.', 'Scroll or swipe hard through the bottom floor.'], hint: ['Đi quá vạch cuối thì còn gì chặn nữa đâu — ngoài cái sàn.', 'Nothing stops you past the last line — except the floor.'] },
+        { id: 'heavy_impact', name: 'heavy_impact', desc: ['Quăng cả một cái card xuống sàn lúc bật trọng lực.', 'Smash through the floor using a card in gravity.'], hint: ['Cân nặng thuyết phục hơn ngón tay nhiều.', 'Weight makes a louder argument than a finger.'] },
+        { id: 'flashbanged', name: 'flashbanged', desc: ['Bấm "swe3tie" 5 lần để bị lóa mắt sang chế độ Sáng.', 'Click "swe3tie" 5 times to trigger Light Mode.'], hint: ['Gõ 5 phát là đánh thức một sai lầm chói lòa.', 'Five knocks wake a very bright mistake.'] },
+        { id: 'shockwave', name: 'shockwave', desc: ['Giữ vào nền trống 1.1 giây để bắn một đợt sóng xung kích.', 'Hold empty background for 1.1s to fire a pulse.'], hint: ['Đứng yên trên khoảng trống cũng tạo nên bão ngầm.', 'Stillness on empty space builds a quiet storm.'] },
+        { id: 'gravity_kid', name: 'gravity_kid', desc: ['Bật sân chơi vật lý trọng lực lên.', 'Activate the gravity physics playground.'], hint: ['Hỏi bảng lệnh xem thứ gì giữ Mặt Trăng lại gần nhé.', 'Ask the prompt for what keeps the moon close.'] },
+        { id: 'night_owl', name: 'night_owl', desc: ['Bật chế độ đèn pin Tắt Đèn.', 'Turn on Blackout flashlight mode.'], hint: ['Cả phòng tắt đèn thì chỉ còn đúng một vòng tròn sống sót.', 'Only one circle survives when the room forgets the sun.'] }
       ];
 
       function load() {
@@ -5463,14 +5541,15 @@
               <div class="ach-item${ok ? ' is-unlocked' : ''}">
                 <div class="ach-item-left">
                   <span class="ach-name">${ok ? a.name : '???'}</span>
-                  <span class="ach-desc">${ok ? a.desc : a.hint}</span>
+                  <span class="ach-desc">${ok ? L(a.desc[0], a.desc[1]) : L(a.hint[0], a.hint[1])}</span>
                 </div>
-                <span class="ach-badge">${ok ? 'Unlocked' : 'Locked'}</span>
+                <span class="ach-badge">${ok ? L('Đã mở khóa', 'Unlocked') : L('Chưa mở khóa', 'Locked')}</span>
               </div>
             `;
           })
           .join('');
       }
+      window.__onLangChange.push(render);
 
       function open() {
         render();
@@ -5490,7 +5569,7 @@
         save(data);
         if (backdrop.classList.contains('is-open')) render();
         setTimeout(() => {
-          if (window.__showToast) window.__showToast(id, 'UNLOCKED');
+          if (window.__showToast) window.__showToast(id, L('MỞ KHÓA', 'UNLOCKED'));
         }, 260);
       };
 
@@ -5501,7 +5580,7 @@
         resetBtn.addEventListener('click', () => {
           save({});
           render();
-          if (window.__showToast) window.__showToast('ACHIEVEMENTS RESET', 'SYSTEM');
+          if (window.__showToast) window.__showToast(L('ĐÃ XÓA SẠCH THÀNH TỰU', 'ACHIEVEMENTS RESET'), L('HỆ THỐNG', 'SYSTEM'));
         });
       }
       backdrop.addEventListener('click', (e) => {
@@ -5625,17 +5704,139 @@
     // 15. Tab Title Easter Egg
     (function initTabTitleEgg() {
       const baseTitle = document.title;
-      const awayTitles = ['AFK — @swe3tie', 'come back :(', 'signal lost...'];
       let backTimer = null;
       document.addEventListener('visibilitychange', () => {
         clearTimeout(backTimer);
+        const isVi = window.__lang === 'vi';
+        const awayTitles = isVi
+          ? ['Vắng mặt — @swe3tie', 'quay lại đi :(', 'mất tín hiệu...']
+          : ['AFK — @swe3tie', 'come back :(', 'signal lost...'];
         if (document.hidden) {
           document.title = awayTitles[Math.floor(Math.random() * awayTitles.length)];
         } else {
-          document.title = 'welcome back — @swe3tie';
+          document.title = isVi ? 'quay lại rồi hả — @swe3tie' : 'welcome back — @swe3tie';
           backTimer = setTimeout(() => { document.title = baseTitle; }, 1200);
         }
       });
+    })();
+    // Global Language Switch (VI / EN)
+    (function initGlobalLang() {
+      const KEY = 'swe3tie_lang';
+      const dict = {
+        en: {
+          '.hero p': "Welcome to my little corner on the internet.<br />I make, bake and break software (and sometimes hardware) for the most random projects :p.",
+          '.hero .actions a.btn-secondary': 'Projects ↓',
+          '#projects .section-head .sys-label': 'Ecosystem',
+          '#projects .section-title': 'Projects',
+          '#projects .grid-2 .eco-card:nth-child(1) .eco-top > .sys-label:first-child': 'Game Server',
+          '#projects .grid-2 .eco-card:nth-child(1) .eco-desc': 'Minecraft Kingdoms &amp; Survival SMP server.',
+          '#projects .grid-2 .eco-card:nth-child(2) .eco-top > .sys-label:first-child': 'Plugin',
+          '#projects .grid-2 .eco-card:nth-child(2) .eco-desc': 'Core plugin powering the server ecosystem.',
+          '.projects-more a': 'curious? view all projects →',
+          '#about .section-head .sys-label': 'About',
+          '#about .section-title': 'Now &amp; Stack',
+          '#about .manifest-row:nth-child(1) .manifest-key': 'Currently',
+          '#about .manifest-row:nth-child(1) .manifest-item:nth-child(1) > span:first-child': 'Building <strong>SealCore</strong> for the server ecosystem',
+          '#about .manifest-row:nth-child(1) .manifest-item:nth-child(2) > span:first-child': 'Maintaining <strong>SG City</strong> Minecraft SMP',
+          '#about .manifest-row:nth-child(1) .manifest-item:nth-child(3) > span:first-child': 'Tinkering with random software &amp; hardware',
+          '#about .manifest-row:nth-child(3) .manifest-key': 'Info',
+          '#contact .section-head .sys-label': 'Reach Out',
+          '#contact .section-title': 'Contact',
+          '.egg-title': 'You broke the <em>page.</em>',
+          '.egg-copy': 'I told you I make, bake and break software.<br />Congrats — you scrolled right through the floor.',
+          '#egg-back-btn': '↑ Climb back up',
+          '#gravity-bar > span': 'GRAVITY: ON · DRAG &amp; THROW',
+          '#gravity-restore-btn': 'Restore',
+          '#ach-backdrop .ach-head > span:first-child': 'ACHIEVEMENTS',
+          '#ach-reset-btn': 'Reset',
+          '#ach-close-btn': 'Close',
+          '.cmd-foot span:first-child': '↑↓ navigate · enter run'
+        },
+        vi: {
+          '.hero p': "Chào mừng đến góc nhỏ trên mạng của mình.<br />Mình code, nấu nướng ý tưởng và tiện tay đập phá phần mềm (đôi khi cả phần cứng) cho mấy dự án dở hơi :p.",
+          '.hero .actions a.btn-secondary': 'Dự án ↓',
+          '#projects .section-head .sys-label': 'Hệ sinh thái',
+          '#projects .section-title': 'Dự án',
+          '#projects .grid-2 .eco-card:nth-child(1) .eco-top > .sys-label:first-child': 'Server Game',
+          '#projects .grid-2 .eco-card:nth-child(1) .eco-desc': 'Server Minecraft Kingdoms &amp; Survival SMP.',
+          '#projects .grid-2 .eco-card:nth-child(2) .eco-top > .sys-label:first-child': 'Plugin',
+          '#projects .grid-2 .eco-card:nth-child(2) .eco-desc': 'Plugin lõi gánh cả hệ sinh thái server.',
+          '.projects-more a': 'tò mò à? vào xem nốt đi →',
+          '#about .section-head .sys-label': 'Giới thiệu',
+          '#about .section-title': 'Đang nghịch gì?',
+          '#about .manifest-row:nth-child(1) .manifest-key': 'Hiện tại',
+          '#about .manifest-row:nth-child(1) .manifest-item:nth-child(1) > span:first-child': 'Đang build <strong>SealCore</strong> cho hệ sinh thái server',
+          '#about .manifest-row:nth-child(1) .manifest-item:nth-child(2) > span:first-child': 'Vẫn đang gánh <strong>SG City</strong> Minecraft SMP',
+          '#about .manifest-row:nth-child(1) .manifest-item:nth-child(3) > span:first-child': 'Mò mẫm đủ thứ phần mềm &amp; phần cứng ngẫu hứng',
+          '#about .manifest-row:nth-child(3) .manifest-key': 'Thông tin',
+          '#contact .section-head .sys-label': 'Kết nối',
+          '#contact .section-title': 'Tìm mình ở đâu',
+          '.egg-title': 'Lăn kiểu gì thủng luôn cái <em>sàn.</em>',
+          '.egg-copy': 'Đã cảnh báo là mình chuyên phá đồ mà không tin.<br />Rơi xuống đây rồi thì chơi tạm cái game nhảy đi :p',
+          '#egg-back-btn': '↑ Trèo lên lại',
+          '#gravity-bar > span': 'TRỌNG LỰC: BẬT · KÉO &amp; NÉM',
+          '#gravity-restore-btn': 'Trả về cũ',
+          '#ach-backdrop .ach-head > span:first-child': 'THÀNH TỰU',
+          '#ach-reset-btn': 'Đặt lại',
+          '#ach-close-btn': 'Đóng',
+          '.cmd-foot span:first-child': '↑↓ chọn · enter quất luôn'
+        }
+      };
+      function apply(lang) {
+        const l = lang === 'vi' ? 'vi' : 'en';
+        window.__lang = l;
+        document.documentElement.lang = l;
+        const d = dict[l] || {};
+        Object.keys(d).forEach((sel) => {
+          document.querySelectorAll(sel).forEach((el) => {
+            el.innerHTML = d[sel];
+          });
+        });
+        const cmdIn = document.getElementById('cmd-input');
+        if (cmdIn) cmdIn.placeholder = l === 'vi' ? 'Gõ lệnh đi bro (hoặc mò thử từ bí mật...)' : 'Type a command or search...';
+        const isVi = l === 'vi';
+        if (window.__eggMode === 'gravity' && document.body.classList.contains('egg-open')) {
+          const eyebrowEl = document.querySelector('.egg-eyebrow');
+          const titleEl = document.querySelector('.egg-title');
+          const copyEl = document.querySelector('.egg-copy');
+          if (eyebrowEl) eyebrowEl.textContent = isVi ? 'VA ĐẬP KINETIC · THỦNG SÀN' : 'OUT OF BOUNDS · KINETIC BREACH';
+          if (titleEl) titleEl.innerHTML = isVi ? 'Đập nát luôn cái <em>trang.</em>' : 'You smashed the <em>page.</em>';
+          if (copyEl) copyEl.innerHTML = isVi ? 'Cầm cả cục UI phang thẳng xuống sàn luôn hả bro?<br />Quả ném hơi bị lực đấy — chào mừng xuống tầng hầm.' : 'Dropping heavy UI straight through the floor?<br />Nice throw — welcome to the white void.';
+        }
+        const setAttr = (sel, attr, val) => {
+          document.querySelectorAll(sel).forEach((el) => el.setAttribute(attr, val));
+        };
+        setAttr('.lang-switch', 'aria-label', isVi ? 'Ngôn ngữ' : 'Language');
+        setAttr('#cmd-open-btn', 'aria-label', isVi ? 'Mở bảng lệnh' : 'Open command palette');
+        setAttr('#scroll-cue', 'aria-label', isVi ? 'Cuộn tới dự án' : 'Scroll to projects');
+        setAttr('#egg-game-canvas', 'aria-label', isVi ? 'Mini-game Nhảy khối' : 'Block Jump mini-game');
+        setAttr('#ach-backdrop .ach-dialog', 'aria-label', isVi ? 'Thành tựu' : 'Achievements');
+        setAttr('#page-rail', 'aria-label', isVi ? 'Điều hướng mục' : 'Section navigation');
+        setAttr('.rail-item[data-section="0"]', 'aria-label', isVi ? 'Lên đầu trang' : 'Go to Hero');
+        setAttr('.rail-item[data-section="1"]', 'aria-label', isVi ? 'Tới phần Dự án' : 'Go to Projects');
+        setAttr('.rail-item[data-section="2"]', 'aria-label', isVi ? 'Tới phần Giới thiệu' : 'Go to About');
+        setAttr('.rail-item[data-section="3"]', 'aria-label', isVi ? 'Tới phần Liên hệ' : 'Go to Contact');
+        setAttr('#cmd-backdrop .cmd-dialog', 'aria-label', isVi ? 'Bảng lệnh' : 'Command palette');
+        setAttr('.copy-btn[data-copy="mc.swe3tie.qzz.io"]', 'aria-label', isVi ? 'Chép IP server' : 'Copy server IP');
+        setAttr('.copy-btn[data-copy="swxtie."]', 'aria-label', isVi ? 'Chép username Discord' : 'Copy Discord username');
+        setAttr('.copy-btn[data-copy="dradangsuy@gmail.com"]', 'aria-label', isVi ? 'Chép địa chỉ email' : 'Copy email address');
+        document.querySelectorAll('.lang-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.lang === l);
+        });
+        try {
+          localStorage.setItem(KEY, l);
+          localStorage.setItem('swe3tie_newyear_lang', l);
+        } catch {}
+        window.__onLangChange.forEach((fn) => {
+          try { fn(l); } catch {}
+        });
+      }
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => apply(btn.dataset.lang));
+      });
+      let saved = 'en';
+      try { saved = localStorage.getItem(KEY) || localStorage.getItem('swe3tie_newyear_lang') || 'en'; } catch {}
+      apply(saved);
     })();
   </script>
 </body>

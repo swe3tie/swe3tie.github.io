@@ -1255,6 +1255,34 @@
       font-family: var(--font-serif); font-style: italic; font-size: 32px;
       color: #e6b86a; letter-spacing: 0.04em;
     }
+  
+    /* === Language Switch (shared with 404.html) === */
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-subtle);
+      background-color: rgba(14, 14, 17, 0.78);
+      border-radius: var(--radius-control);
+      padding: 2px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 4px 7px;
+      border-radius: 1px;
+      letter-spacing: 0.06em;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+    .lang-btn.active {
+      background-color: var(--text-primary);
+      color: var(--text-inverted);
+    }
+    body.light-mode .lang-switch {
+      background-color: rgba(255, 255, 255, 0.88);
+    }
   </style>
   <script id="page-prefetch">(function(){if(!/^https?:/.test(location.protocol))return;var cur=(location.pathname.split("/").pop()||"index.html");var all=["index.html","projects.html","uses.html","links.html","newyear.html"];function run(){all.forEach(function(p){if(p===cur)return;var l=document.createElement("link");l.rel="prefetch";l.href=p;l.as="document";document.head.appendChild(l);fetch(p,{priority:"low",credentials:"same-origin"}).catch(function(){});});}if("requestIdleCallback" in window)requestIdleCallback(run,{timeout:1500});else setTimeout(run,600);})();</script>
 </head>
@@ -1282,6 +1310,10 @@
           <a href="newyear.html">Tết</a>
           <a href="links.html">Links</a>
           <button type="button" class="cmd-trigger" id="cmd-open-btn" aria-label="Open command palette">Ctrl K</button>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn active" data-lang="vi">VI</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
         </nav>
       </div>
     </header>
@@ -2121,7 +2153,7 @@
         if (activeIdx >= filtered.length) activeIdx = Math.max(0, filtered.length - 1);
 
         if (filtered.length === 0) {
-          listEl.innerHTML = '<div class="cmd-empty">No matching command.</div>';
+          listEl.innerHTML = document.documentElement.lang === 'vi' ? '<div class="cmd-empty">Chả tìm thấy lệnh nào khớp cả.</div>' : '<div class="cmd-empty">No matching command.</div>';
           return;
         }
 
@@ -2222,6 +2254,90 @@
           backTimer = setTimeout(() => { document.title = baseTitle; }, 1200);
         }
       });
+    })();
+    // Global Language Switch (VI / EN)
+    (function initGlobalLang() {
+      const KEY = 'swe3tie_lang';
+      const dict = {
+        en: {
+          '.page-head .eyebrow .sys-label': 'Gear &amp; Setup / /uses',
+          '.page-head h1': "Tools &amp; <em>setup.</em>",
+          '.page-head .lead': "A living list of the hardware, software, AI tools, and server stack powering my random projects.",
+          '.uses-section:nth-of-type(1) .uses-section-title': 'AI Stack',
+          '.uses-section:nth-of-type(1) .uses-card:nth-child(1) .card-desc': 'Agentic IDE &amp; primary workspace for building and iterating fast.',
+          '.uses-section:nth-of-type(1) .uses-card:nth-child(2) .card-desc': 'Coding agent for refactors, debugging, and quick experiments.',
+          '.uses-section:nth-of-type(1) .uses-card:nth-child(3) .card-desc': 'just larping i dont have money for shits 😭',
+          '.uses-section:nth-of-type(2) .uses-section-title': 'Hardware',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(1) .uses-key': 'Machine',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(1) .uses-note': 'fuck microsoft hell yeah',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(2) .uses-key': 'Display',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(2) .uses-note': 'random monitor. 1080p, 24inches &amp; 60hz in the big coming 27.',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(3) .uses-key': 'Keyboard',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(3) .uses-note': 'fucking good budget keyboard',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(4) .uses-key': 'Mouse',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(4) .uses-note': 'already regretting',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(5) .uses-key': 'Audio',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(5) .uses-note': 'the only good one in my setup',
+          '.uses-section:nth-of-type(3) .uses-section-title': 'Software',
+          '.uses-section:nth-of-type(3) .uses-row:nth-child(1) .uses-note': 'because it is',
+          '.uses-section:nth-of-type(3) .uses-row:nth-child(2) .uses-note': 'peak pixel dotfiles',
+          '.uses-section:nth-of-type(3) .uses-row:nth-child(3) .uses-note': 'thanks bitoi &amp; piox',
+          '.uses-section:nth-of-type(3) .uses-row:nth-child(4) .uses-note': 'things i use for my web',
+          'footer a[href$=".html"]': '← Back to Home',
+          '.cmd-foot span:first-child': '↑↓ navigate · enter run'
+        },
+        vi: {
+          '.page-head .eyebrow .sys-label': 'Đồ nghề / /uses',
+          '.page-head h1': "Đồ nghề &amp; <em>setup.</em>",
+          '.page-head .lead': "Danh sách thiết bị, phần mềm và công cụ AI đang vận hành mấy dự án ngẫu hứng của mình.",
+          '.uses-section:nth-of-type(1) .uses-section-title': 'AI Stack',
+          '.uses-section:nth-of-type(1) .uses-card:nth-child(1) .card-desc': 'IDE agentic &amp; không gian chính để code và thử nghiệm nhanh.',
+          '.uses-section:nth-of-type(1) .uses-card:nth-child(2) .card-desc': 'Coding agent dùng để refactor, sửa bug và thử nghiệm nhanh.',
+          '.uses-section:nth-of-type(1) .uses-card:nth-child(3) .card-desc': 'để cho oai thôi chứ không có tiền mua 😭',
+          '.uses-section:nth-of-type(2) .uses-section-title': 'Phần cứng',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(1) .uses-key': 'Máy / OS',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(1) .uses-note': 'tạm biệt microsoft hell yeah',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(2) .uses-key': 'Màn hình',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(2) .uses-note': 'màn hình ngẫu nhiên. 1080p, 24 inch &amp; 60hz giữa năm 2027.',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(3) .uses-key': 'Bàn phím',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(3) .uses-note': 'phím giá rẻ nhưng ngon vãi',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(4) .uses-key': 'Chuột',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(4) .uses-note': 'mua xong hơi hối hận',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(5) .uses-key': 'Loa',
+          '.uses-section:nth-of-type(2) .uses-row:nth-child(5) .uses-note': 'món duy nhất ổn áp nhất trong dàn',
+          '.uses-section:nth-of-type(3) .uses-section-title': 'Phần mềm',
+          '.uses-section:nth-of-type(3) .uses-row:nth-child(1) .uses-note': 'tại vì nó là thế',
+          '.uses-section:nth-of-type(3) .uses-row:nth-child(2) .uses-note': 'dotfiles pixel đỉnh chóp',
+          '.uses-section:nth-of-type(3) .uses-row:nth-child(3) .uses-note': 'cảm ơn bitoi &amp; piox',
+          '.uses-section:nth-of-type(3) .uses-row:nth-child(4) .uses-note': 'mấy font mình dùng cho web',
+          'footer a[href$=".html"]': '← Về trang chủ',
+          '.cmd-foot span:first-child': '↑↓ chọn · enter quất luôn'
+        }
+      };
+      function apply(lang) {
+        const l = lang === 'vi' ? 'vi' : 'en';
+        document.documentElement.lang = l;
+        const d = dict[l] || {};
+        Object.keys(d).forEach((sel) => {
+          const el = document.querySelector(sel);
+          if (el) el.innerHTML = d[sel];
+        });
+        const cmdIn = document.getElementById('cmd-input');
+        if (cmdIn) cmdIn.placeholder = l === 'vi' ? 'Gõ lệnh đi bro...' : 'Type a command or search...';
+        document.querySelectorAll('.lang-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.lang === l);
+        });
+        try {
+          localStorage.setItem(KEY, l);
+          localStorage.setItem('swe3tie_newyear_lang', l);
+        } catch {}
+      }
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => apply(btn.dataset.lang));
+      });
+      let saved = 'en';
+      try { saved = localStorage.getItem(KEY) || localStorage.getItem('swe3tie_newyear_lang') || 'en'; } catch {}
+      apply(saved);
     })();
   </script>
 </body>

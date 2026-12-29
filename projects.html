@@ -915,6 +915,34 @@
       .copy-btn { padding: 4px 8px; font-size: 10px; }
       #toast { left: 16px; right: 16px; bottom: 16px; justify-content: center; }
     }
+  
+    /* === Language Switch (shared with 404.html) === */
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-subtle);
+      background-color: rgba(14, 14, 17, 0.78);
+      border-radius: var(--radius-control);
+      padding: 2px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 4px 7px;
+      border-radius: 1px;
+      letter-spacing: 0.06em;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+    .lang-btn.active {
+      background-color: var(--text-primary);
+      color: var(--text-inverted);
+    }
+    body.light-mode .lang-switch {
+      background-color: rgba(255, 255, 255, 0.88);
+    }
   </style>
   <script id="page-prefetch">(function(){if(!/^https?:/.test(location.protocol))return;var cur=(location.pathname.split("/").pop()||"index.html");var all=["index.html","projects.html","uses.html","links.html","newyear.html"];function run(){all.forEach(function(p){if(p===cur)return;var l=document.createElement("link");l.rel="prefetch";l.href=p;l.as="document";document.head.appendChild(l);fetch(p,{priority:"low",credentials:"same-origin"}).catch(function(){});});}if("requestIdleCallback" in window)requestIdleCallback(run,{timeout:1500});else setTimeout(run,600);})();</script>
 </head>
@@ -941,6 +969,10 @@
           <a href="newyear.html">Tết</a>
           <a href="links.html">Links</a>
           <button type="button" class="cmd-trigger" id="cmd-open-btn" aria-label="Open command palette">Ctrl K</button>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn active" data-lang="vi">VI</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
         </nav>
       </div>
     </header>
@@ -1498,7 +1530,7 @@
         const q = input.value.trim().toLowerCase();
         filtered = q ? commands.filter((c) => `${c.group} ${c.label} ${c.hint} ${c.keywords}`.toLowerCase().includes(q)) : commands.slice();
         if (activeIdx >= filtered.length) activeIdx = Math.max(0, filtered.length - 1);
-        listEl.innerHTML = filtered.length ? filtered.map((c, i) => `<button type="button" class="cmd-item${i === activeIdx ? ' is-active' : ''}" data-idx="${i}"><span class="cmd-item-left"><span class="cmd-group">${c.group}</span><span>${c.label}</span></span><span class="cmd-hint">${c.hint}</span></button>`).join('') : '<div class="cmd-empty">No matching command.</div>';
+        listEl.innerHTML = filtered.length ? filtered.map((c, i) => `<button type="button" class="cmd-item${i === activeIdx ? ' is-active' : ''}" data-idx="${i}"><span class="cmd-item-left"><span class="cmd-group">${c.group}</span><span>${c.label}</span></span><span class="cmd-hint">${c.hint}</span></button>`).join('') : (document.documentElement.lang === 'vi' ? '<div class="cmd-empty">Chả tìm thấy lệnh nào khớp cả.</div>' : '<div class="cmd-empty">No matching command.</div>');
         listEl.querySelectorAll('.cmd-item').forEach((b) => {
           b.addEventListener('mouseenter', () => { activeIdx = Number(b.dataset.idx); listEl.querySelectorAll('.cmd-item').forEach((x, j) => x.classList.toggle('is-active', j === activeIdx)); });
           b.addEventListener('click', () => { const c = filtered[Number(b.dataset.idx)]; close(); if (c) c.run(); });
@@ -1532,6 +1564,68 @@
           backTimer = setTimeout(() => { document.title = baseTitle; }, 1200);
         }
       });
+    })();
+    // Global Language Switch (VI / EN)
+    (function initGlobalLang() {
+      const KEY = 'swe3tie_lang';
+      const dict = {
+        en: {
+          '.page-head .eyebrow .sys-label': 'Index / /projects',
+          '.page-head h1': "Things I've <em>built.</em>",
+          '.page-head .lead': "An archive of servers, plugins, websites, and small experiments I've made, baked, or broken.",
+          '.filter-btn[data-filter="all"]': 'All',
+          '.filter-btn[data-filter="live"]': 'Live',
+          '.filter-btn[data-filter="wip"]': 'WIP',
+          '.filter-btn[data-filter="web"]': 'Web',
+          '#projects-grid .proj-card:nth-child(1) .proj-top .sys-label:first-child': 'Game Server',
+          '#projects-grid .proj-card:nth-child(1) .proj-desc': 'Minecraft Kingdoms &amp; Survival SMP server with custom world systems and community events.',
+          '#projects-grid .proj-card:nth-child(2) .proj-desc': 'Core plugin powering the server ecosystem with modular mechanics and tooling.',
+          '#projects-grid .proj-card:nth-child(3) .proj-top .sys-label:first-child': 'Personal Site',
+          '#projects-grid .proj-card:nth-child(3) .proj-desc': 'What you are already seeing.<br>Got ideas from AppleSang and Bitoi',
+          'footer a[href$=".html"]': '← Back to Home',
+          '.cmd-foot span:first-child': '↑↓ navigate · enter run'
+        },
+        vi: {
+          '.page-head .eyebrow .sys-label': 'Mục lục / /projects',
+          '.page-head h1': "Những thứ mình <em>làm.</em>",
+          '.page-head .lead': "Tổng hợp server, plugin, website và vài thử nghiệm nhỏ mình đã làm, nghịch hoặc phá.",
+          '.filter-btn[data-filter="all"]': 'Tất cả',
+          '.filter-btn[data-filter="live"]': 'Hoạt động',
+          '.filter-btn[data-filter="wip"]': 'Đang làm',
+          '.filter-btn[data-filter="web"]': 'Web',
+          '#projects-grid .proj-card:nth-child(1) .proj-top .sys-label:first-child': 'Server Game',
+          '#projects-grid .proj-card:nth-child(1) .proj-desc': 'Server Minecraft Kingdoms &amp; Survival SMP với hệ thống thế giới riêng và sự kiện cộng đồng.',
+          '#projects-grid .proj-card:nth-child(2) .proj-desc': 'Plugin lõi vận hành cả hệ sinh thái server với các cơ chế và công cụ dạng module.',
+          '#projects-grid .proj-card:nth-child(3) .proj-top .sys-label:first-child': 'Trang cá nhân',
+          '#projects-grid .proj-card:nth-child(3) .proj-desc': 'Chính là trang bạn đang xem.<br>Lấy ý tưởng từ AppleSang và Bitoi',
+          'footer a[href$=".html"]': '← Về trang chủ',
+          '.cmd-foot span:first-child': '↑↓ chọn · enter quất luôn'
+        }
+      };
+      function apply(lang) {
+        const l = lang === 'vi' ? 'vi' : 'en';
+        document.documentElement.lang = l;
+        const d = dict[l] || {};
+        Object.keys(d).forEach((sel) => {
+          const el = document.querySelector(sel);
+          if (el) el.innerHTML = d[sel];
+        });
+        const cmdIn = document.getElementById('cmd-input');
+        if (cmdIn) cmdIn.placeholder = l === 'vi' ? 'Gõ lệnh đi bro...' : 'Type a command or search...';
+        document.querySelectorAll('.lang-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.lang === l);
+        });
+        try {
+          localStorage.setItem(KEY, l);
+          localStorage.setItem('swe3tie_newyear_lang', l);
+        } catch {}
+      }
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => apply(btn.dataset.lang));
+      });
+      let saved = 'en';
+      try { saved = localStorage.getItem(KEY) || localStorage.getItem('swe3tie_newyear_lang') || 'en'; } catch {}
+      apply(saved);
     })();
   </script>
 </body>
